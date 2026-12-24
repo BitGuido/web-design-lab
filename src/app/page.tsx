@@ -216,8 +216,8 @@ export default function Home() {
           <p className="eyebrow"><span /> EL PRÓXIMO PASO ES TUYO</p>
           <h2>¿Empezamos a<br /><em>buscar tu próximo auto?</em></h2>
           <p>Estamos para ayudarte. Escribinos y hablemos de lo que estás buscando.</p>
-          <a className="button button-primary" href="mailto:">
-            Ponete en contacto <span aria-hidden="true">↗</span>
+          <a className="button button-primary" href="#vehiculos">
+            Ver vehículos disponibles <span aria-hidden="true">↗</span>
           </a>
         </div>
         <div className="contact-mark">VC<span>.</span></div>
