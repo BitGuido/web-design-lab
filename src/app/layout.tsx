@@ -2,18 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Web Design Lab",
-    template: "%s | Web Design Lab",
-  },
+  title: "Virtual Cars | By Tito Becerra",
   description:
-    "Laboratorio de diseño y vistas previas de interfaces web construidas con código.",
+    "Encontrá tu próximo vehículo en Virtual Cars. Atención personalizada y contacto directo con Tito Becerra en Jujuy.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#10110f",
+  themeColor: "#151613",
 };
 
 export default function RootLayout({
