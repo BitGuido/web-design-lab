@@ -1,3 +1,5 @@
+import Navbar from "./navbar";
+
 const vehicles = [
   {
     id: "01",
@@ -58,33 +60,7 @@ const benefits = [
 export default function Home() {
   return (
     <main>
-      <div className="announcement">
-        <span className="announcement-dot" />
-        <span>VIRTUAL CARS · BY TITO BECERRA</span>
-        <span className="announcement-divider">/</span>
-        <span>Atención personalizada en Jujuy</span>
-      </div>
-
-      <header className="header">
-        <a className="logo" href="#" aria-label="Virtual Cars, inicio">
-          <span className="logo-symbol">VC</span>
-          <span className="logo-copy">
-            <strong>VIRTUAL CARS</strong>
-            <small>BY TITO BECERRA</small>
-          </span>
-        </a>
-
-        <nav className="navigation" aria-label="Navegación principal">
-          <a className="nav-active" href="#inicio">Inicio</a>
-          <a href="#vehiculos">Vehículos</a>
-          <a href="#nosotros">Nosotros</a>
-          <a href="#contacto">Contacto</a>
-        </nav>
-
-        <a className="header-cta" href="#contacto">
-          Hablemos <span aria-hidden="true">↗</span>
-        </a>
-      </header>
+      <Navbar />
 
       <section className="hero" id="inicio">
         <div className="hero-image" />
