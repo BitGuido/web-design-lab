@@ -381,3 +381,125 @@ main { padding-top:140px; }
   main { padding-top:140px; }
 }
 @media(prefers-reduced-motion:reduce) { .vc-navbar-secondary { transition:none; } }
+
+
+/* Virtual Cars: expandable two-level footer */
+.vc-footer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #151613;
+  color: var(--white);
+}
+.vc-footer-main {
+  width: 100%;
+  padding: 54px max(5.5vw, 28px) 22px;
+  background: #151613;
+}
+.vc-footer-main-content {
+  display: grid;
+  grid-template-columns: 1.25fr .8fr 1fr .8fr;
+  gap: clamp(28px, 4vw, 64px);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.vc-footer-brand { display:inline-flex;align-items:center;gap:12px; }
+.vc-footer-brand-symbol {
+  width:43px;height:43px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.65);border-radius:50%;
+  font-family:Georgia,serif;font-size:14px;letter-spacing:-.08em;
+}
+.vc-footer-brand-copy { display:flex;flex-direction:column;gap:4px; }
+.vc-footer-brand-copy strong { font-size:11px;letter-spacing:.16em; }
+.vc-footer-brand-copy small { color:rgba(255,255,255,.48);font-size:8px;letter-spacing:.19em; }
+.vc-footer-tagline { margin:22px 0 24px;color:rgba(255,255,255,.66);font-size:13px;line-height:1.8; }
+.vc-footer-brand-note,.vc-footer-kicker {
+  color:#aaa99f;font-size:8px;font-weight:700;letter-spacing:.17em;
+}
+.vc-footer-brand-note { color:var(--accent); }
+.vc-footer-column h2 { margin:13px 0 19px;color:var(--white);font-size:15px;font-weight:500;letter-spacing:-.02em; }
+.vc-footer-column ul { display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none; }
+.vc-footer-column li,.vc-footer-column a,.vc-footer-column li span {
+  color:rgba(255,255,255,.57);font-size:10px;line-height:1.6;
+}
+.vc-footer-column a { display:inline-flex;align-items:center;gap:9px;transition:color .2s ease; }
+.vc-footer-column a:hover { color:var(--accent); }
+.vc-footer-column a > span:last-child { color:rgba(245,196,0,.75);font-size:12px; }
+.vc-footer-social a { gap:10px; }
+.footer-social-icon {
+  width:20px;height:20px;display:inline-grid;place-items:center;
+  border:1px solid rgba(255,255,255,.22);border-radius:50%;
+  color:rgba(255,255,255,.8);font-size:11px;font-weight:700;
+}
+.footer-social-icon-instagram { font-size:15px; }
+.footer-social-icon-youtube { font-size:8px; }
+.vc-footer-utility {
+  max-width:1500px;display:flex;align-items:center;gap:25px;
+  margin:48px auto 0;padding:19px 0;border-top:1px solid rgba(255,255,255,.13);
+}
+.vc-footer-language { display:flex;align-items:center;gap:12px; }
+.vc-footer-language > span { margin-right:3px;color:rgba(255,255,255,.38);font-size:8px;letter-spacing:.13em; }
+.vc-footer-language button,.vc-footer-theme {
+  padding:0;border:0;background:transparent;color:rgba(255,255,255,.48);
+  font:inherit;font-size:9px;cursor:pointer;transition:color .2s ease;
+}
+.vc-footer-language button.is-current,.vc-footer-language button:hover,.vc-footer-theme:hover { color:var(--white); }
+.vc-footer-theme { display:inline-flex;align-items:center;gap:8px; }
+.vc-footer-theme > span:first-child { color:var(--accent);font-size:16px; }
+.vc-footer-company { margin:0 0 0 auto;color:rgba(255,255,255,.35);font-size:8px;letter-spacing:.12em; }
+.vc-footer-bottom {
+  max-width:1500px;display:flex;justify-content:space-between;gap:18px;
+  margin:0 auto;padding-top:17px;border-top:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.34);font-size:8px;letter-spacing:.1em;line-height:1.7;
+}
+.vc-footer-bottom strong { color:rgba(255,255,255,.63);font-weight:700; }
+.vc-footer-extra {
+  display:grid;grid-template-rows:0fr;overflow:hidden;width:100%;
+  background:#242520;opacity:0;
+  transition:grid-template-rows .42s cubic-bezier(.22,.75,.25,1),opacity .3s ease;
+}
+.vc-footer-extra.is-open { grid-template-rows:1fr;opacity:1; }
+.vc-footer-extra-inner { min-height:0;overflow:hidden; }
+.vc-footer-extra-grid {
+  max-width:1500px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,9vw,140px);
+  margin:0 auto;padding:0 max(5.5vw,28px);
+}
+.vc-footer-extra.is-open .vc-footer-extra-grid { padding-top:43px;padding-bottom:46px; }
+.vc-footer-extra .vc-footer-column h2 { font-size:19px; }
+.vc-footer-extra .vc-footer-column ul { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 30px; }
+.vc-footer-tab {
+  position:relative;z-index:2;align-self:center;
+  min-width:190px;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:17px;
+  margin:0 auto -1px;padding:0 24px;
+  border:0;border-radius:10px 10px 0 0;
+  background:#242520;color:var(--white);
+  font:inherit;font-size:10px;font-weight:700;letter-spacing:.04em;
+  cursor:pointer;transition:color .2s ease,background .2s ease;
+}
+.vc-footer-tab:hover { color:var(--accent); }
+.footer-tab-arrow { width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s ease; }
+.footer-tab-arrow.is-open { transform:rotate(180deg); }
+.vc-footer-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+@media(max-width:950px) {
+  .vc-footer-main-content { grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 55px; }
+  .vc-footer-extra-grid { gap:40px; }
+}
+@media(max-width:600px) {
+  .vc-footer-main { padding:43px 24px 20px; }
+  .vc-footer-main-content { grid-template-columns:1fr 1fr;gap:38px 22px; }
+  .vc-footer-brand-block { grid-column:1/-1; }
+  .vc-footer-column h2 { margin-bottom:15px;font-size:14px; }
+  .vc-footer-column ul { gap:11px; }
+  .vc-footer-column li,.vc-footer-column a,.vc-footer-column li span { font-size:10px; }
+  .vc-footer-tagline { margin:17px 0; }
+  .vc-footer-utility { flex-wrap:wrap;gap:17px;margin-top:36px;padding:17px 0; }
+  .vc-footer-company { width:100%;margin:0; }
+  .vc-footer-bottom { flex-direction:column;gap:8px;font-size:7px; }
+  .vc-footer-tab { min-width:170px;min-height:40px;font-size:9px; }
+  .vc-footer-extra-grid { grid-template-columns:1fr;gap:35px;padding-right:24px;padding-left:24px; }
+  .vc-footer-extra.is-open .vc-footer-extra-grid { padding-top:34px;padding-bottom:37px; }
+  .vc-footer-extra .vc-footer-column ul { grid-template-columns:1fr 1fr;gap:11px 15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vc-footer-extra,.footer-tab-arrow { transition:none; }
+}
