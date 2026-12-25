@@ -1,4 +1,5 @@
 import Navbar from "./navbar";
+import Footer from "./footer";
 
 const vehicles = [
   {
@@ -199,28 +200,6 @@ export default function Home() {
         <div className="contact-mark">VC<span>.</span></div>
       </section>
 
-      <footer className="footer">
-        <div className="footer-main">
-          <a className="logo footer-logo" href="#inicio">
-            <span className="logo-symbol">VC</span>
-            <span className="logo-copy">
-              <strong>VIRTUAL CARS</strong>
-              <small>BY TITO BECERRA</small>
-            </span>
-          </a>
-          <p>Una nueva forma de encontrar<br />tu próximo vehículo.</p>
-          <div className="footer-links">
-            <a href="#inicio">Inicio</a>
-            <a href="#vehiculos">Vehículos</a>
-            <a href="#nosotros">Nosotros</a>
-            <a href="#contacto">Contacto</a>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2026 VIRTUAL CARS. TODOS LOS DERECHOS RESERVADOS.</span>
-          <span>HECHO EN JUJUY, ARGENTINA.</span>
-        </div>
-      </footer>
-    </main>
+      <Footer />   </main>
   );
 }
