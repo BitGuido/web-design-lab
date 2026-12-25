@@ -75,7 +75,7 @@ export default function Footer() {
         <span>{helpOpen ? "Menos información" : "Más información"}</span>
         <FooterArrow open={helpOpen} />
       </button>
-      <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content">
+      <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content" aria-hidden={!helpOpen} inert={!helpOpen}>
         <div className="vc-footer-extra-inner">
           <div className="vc-footer-extra-grid">
             <section className="vc-footer-column" aria-labelledby="footer-help-title">
