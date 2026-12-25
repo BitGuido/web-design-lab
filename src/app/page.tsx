@@ -1,5 +1,5 @@
-import Navbar from "./navbar";
-import Footer from "./footer";
+import Navbar from "./(public)/components/layout/navbar";
+import Footer from "./(public)/components/layout/footer";
 
 const vehicles = [
   {
