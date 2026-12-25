@@ -200,6 +200,7 @@ export default function Home() {
         <div className="contact-mark">VC<span>.</span></div>
       </section>
 
-      <Footer />   </main>
+      <Footer />
+    </main>
   );
 }
