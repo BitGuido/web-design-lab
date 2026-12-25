@@ -65,7 +65,20 @@ export default function Footer() {
 
   return (
     <footer className="vc-footer">
-      <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`}>
+      <button
+        className={`vc-footer-tab ${helpOpen ? "is-open" : ""}`}
+        type="button"
+        onClick={() => setHelpOpen((current) => !current)}
+        aria-expanded={helpOpen}
+        aria-controls="vc-footer-extra-content"
+      >
+        <span>{helpOpen ? "Menos información" : "Más información"}</span>
+        <FooterArrow open={helpOpen} />
+      </button>
+      <span id="vc-footer-extra-content" className="vc-footer-sr-only">
+        {helpOpen ? "Sección de ayuda e información legal desplegada" : "Sección de ayuda e información legal contraída"}
+
+      <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content">
         <div className="vc-footer-extra-inner">
           <div className="vc-footer-extra-grid">
             <section className="vc-footer-column" aria-labelledby="footer-help-title">
@@ -181,19 +194,6 @@ export default function Footer() {
         </div>
       </div>
 
-      <button
-        className={`vc-footer-tab ${helpOpen ? "is-open" : ""}`}
-        type="button"
-        onClick={() => setHelpOpen((current) => !current)}
-        aria-expanded={helpOpen}
-        aria-controls="vc-footer-extra-content"
-      >
-        <span>{helpOpen ? "Menos información" : "Más información"}</span>
-        <FooterArrow open={helpOpen} />
-      </button>
-      <span id="vc-footer-extra-content" className="vc-footer-sr-only">
-        {helpOpen ? "Sección de ayuda e información legal desplegada" : "Sección de ayuda e información legal contraída"}
-      </span>
     </footer>
   );
 }
