@@ -75,9 +75,6 @@ export default function Footer() {
         <span>{helpOpen ? "Menos información" : "Más información"}</span>
         <FooterArrow open={helpOpen} />
       </button>
-      <span id="vc-footer-extra-content" className="vc-footer-sr-only">
-        {helpOpen ? "Sección de ayuda e información legal desplegada" : "Sección de ayuda e información legal contraída"}
-
       <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content">
         <div className="vc-footer-extra-inner">
           <div className="vc-footer-extra-grid">
