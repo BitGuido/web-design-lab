@@ -385,6 +385,8 @@ main { padding-top:140px; }
 
 /* Virtual Cars: expandable two-level footer */
 .vc-footer {
+  display: flex;
+  flex-direction: column;
   position: relative;
   z-index: 1;
   width: 100%;
