@@ -631,7 +631,7 @@ main { padding-top:140px; }
   .vc-home-hero__description { max-width:440px;font-size:12px; }
   .vc-home-hero__stat { margin-top:27px;padding-top:16px; }
   .vc-home-hero__stat-number { font-size:37px; }
-  .vc-home-hero__visual { justify-self:stretch;width:100%;max-width:none;aspect-ratio:1.12; }
+  .vc-home-hero__visual { justify-self:stretch;width:100%;max-width:none;aspect-ratio:.88; }
   .vc-home-hero__visual-caption { right:18px;bottom:18px;left:18px; }
   .vc-home-hero__search { gap:17px;margin-top:25px;padding:21px 18px; }
   .vc-home-hero__search-label h2 { font-size:16px; }
