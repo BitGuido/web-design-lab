@@ -71,8 +71,9 @@ export default function Footer() {
     // Move the viewport down while the extra footer content expands,
     // keeping the newly revealed information in view.
     const frame = window.requestAnimationFrame(() => {
+      const content = panel.querySelector<HTMLElement>(".vc-footer-extra-grid");
       window.scrollBy({
-        top: panel.scrollHeight,
+        top: content?.scrollHeight ?? panel.scrollHeight,
         behavior: "smooth",
       });
     });
