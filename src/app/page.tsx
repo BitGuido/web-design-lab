@@ -1,5 +1,6 @@
 import Navbar from "./(public)/components/layout/navbar";
 import Footer from "./(public)/components/layout/footer";
+import HomeHero from "./(public)/components/home/hero";
 
 const vehicles = [
   {
@@ -63,37 +64,8 @@ export default function Home() {
     <main>
       <Navbar />
 
-      <section className="hero" id="inicio">
-        <div className="hero-image" />
-        <div className="hero-shade" />
-        <div className="hero-content">
-          <p className="eyebrow"><span /> UNA FORMA MÁS SIMPLE DE ELEGIR</p>
-          <h1>
-            Tu próximo
-            <br />
-            camino <em>empieza acá.</em>
-          </h1>
-          <p className="hero-description">
-            Encontrá el vehículo indicado para vos. Explorá opciones,
-            conocé cada detalle y recibí atención directa para dar el próximo paso.
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#vehiculos">
-              Explorar vehículos <span aria-hidden="true">↗</span>
-            </a>
-            <a className="button button-ghost" href="#nosotros">
-              Conocé Virtual Cars
-            </a>
-          </div>
-        </div>
+      <HomeHero />
 
-        <div className="hero-bottom">
-          <span>01 — 03</span>
-          <span className="hero-line" />
-          <span>SELECCIÓN DE VEHÍCULOS</span>
-        </div>
-        <div className="hero-side-note">SAN SALVADOR DE JUJUY · ARGENTINA</div>
-      </section>
 
       <section className="intro-strip">
         <p>ENCONTRAR TU PRÓXIMO VEHÍCULO<br /><strong>NO TIENE POR QUÉ SER COMPLICADO.</strong></p>
