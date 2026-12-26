@@ -66,12 +66,6 @@ export default function Home() {
 
       <HomeHero />
 
-
-      <section className="intro-strip">
-        <p>ENCONTRAR TU PRÓXIMO VEHÍCULO<br /><strong>NO TIENE POR QUÉ SER COMPLICADO.</strong></p>
-        <a href="#vehiculos">Conocé nuestra selección <span aria-hidden="true">↗</span></a>
-      </section>
-
       <section className="inventory section-wrap" id="vehiculos">
         <div className="section-topline">
           <p className="eyebrow dark-eyebrow"><span /> NUESTRA SELECCIÓN</p>
