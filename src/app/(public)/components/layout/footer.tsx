@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navigation = [
   { label: "Inicio", href: "#inicio" },
@@ -60,6 +60,25 @@ function SocialIcon({ mark }: { mark: string }) {
 
 export default function Footer() {
   const [helpOpen, setHelpOpen] = useState(false);
+  const extraContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+
+    const panel = extraContentRef.current;
+    if (!panel) return;
+
+    // Move the viewport down while the extra footer content expands,
+    // keeping the newly revealed information in view.
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollBy({
+        top: panel.scrollHeight,
+        behavior: "smooth",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [helpOpen]);
   const [language, setLanguage] = useState("ES");
   const [darkMode, setDarkMode] = useState(true);
 
@@ -75,7 +94,7 @@ export default function Footer() {
         <span>{helpOpen ? "Menos información" : "Más información"}</span>
         <FooterArrow open={helpOpen} />
       </button>
-      <div className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content" aria-hidden={!helpOpen} inert={!helpOpen}>
+      <div ref={extraContentRef} className={`vc-footer-extra ${helpOpen ? "is-open" : ""}`} id="vc-footer-extra-content" aria-hidden={!helpOpen} inert={!helpOpen}>
         <div className="vc-footer-extra-inner">
           <div className="vc-footer-extra-grid">
             <section className="vc-footer-column" aria-labelledby="footer-help-title">
