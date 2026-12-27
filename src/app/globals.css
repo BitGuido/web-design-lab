@@ -741,3 +741,124 @@ main { padding-top:140px; }
   .vc-latest-track { scroll-behavior:auto; }
   .vc-latest-arrow,.vc-latest-catalog-link { transition:none; }
 }
+
+/* Virtual Cars: customer stories and testimonial carousel */
+.vc-testimonials {
+  overflow:hidden;
+  padding:clamp(88px,10vw,140px) max(8vw,32px);
+  background:#e8e7e1;
+}
+.vc-testimonials__inner {
+  width:min(1320px,100%);display:grid;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  align-items:center;gap:clamp(65px,9vw,135px);margin:0 auto;
+}
+.vc-testimonials__copy { max-width:500px;padding:20px 0; }
+.vc-testimonials__copy h2 {
+  margin:27px 0 22px;font-size:clamp(48px,5.6vw,76px);
+  line-height:.98;letter-spacing:-.075em;font-weight:500;
+}
+.vc-testimonials__copy h2 em {
+  color:#8b8d80;font-family:Georgia,"Times New Roman",serif;font-weight:400;
+}
+.vc-testimonials__description {
+  max-width:430px;margin:0;color:#707269;font-size:13px;line-height:1.95;
+}
+.vc-testimonials__invitation { margin-top:35px;padding-left:17px;border-left:2px solid var(--accent); }
+.vc-testimonials__invitation > span { font-size:17px;font-weight:700;letter-spacing:-.035em; }
+.vc-testimonials__invitation p { margin:7px 0 0;color:#77796f;font-size:11px; }
+.vc-testimonials__actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:26px; }
+.vc-testimonials__actions .button { min-height:48px;gap:22px; }
+.vc-testimonials__secondary { border:1px solid rgba(21,22,19,.3);color:var(--ink); }
+.vc-testimonials__secondary:hover { background:var(--ink);color:var(--white); }
+.vc-testimonials__demo-note { margin:24px 0 0;color:#92938a;font-size:9px;line-height:1.6; }
+.vc-testimonials__visual { position:relative;min-width:0;padding:0 0 45px 48px; }
+.vc-testimonials__photo-frame {
+  position:relative;aspect-ratio:1.12;overflow:hidden;background:#c9c8c0;
+}
+.vc-testimonials__photo {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transform:scale(1.025);
+  transition:opacity .8s ease,transform 5.8s ease;
+}
+.vc-testimonials__photo.is-active { opacity:1;transform:scale(1); }
+.vc-testimonials__photo-label {
+  position:absolute;right:22px;bottom:20px;left:22px;z-index:1;
+  display:flex;justify-content:space-between;color:rgba(255,255,255,.85);
+  font-size:8px;font-weight:700;letter-spacing:.16em;text-shadow:0 1px 8px rgba(0,0,0,.5);
+}
+.vc-testimonials__review {
+  position:absolute;z-index:2;left:0;bottom:0;width:min(410px,78%);
+  min-height:255px;padding:27px 30px 25px;background:#e8aaa9;color:#282522;
+  box-shadow:0 16px 45px rgba(32,28,25,.13);
+  animation:vc-review-in .45s ease both;
+}
+@keyframes vc-review-in {
+  from { opacity:0;transform:translateY(10px); }
+  to { opacity:1;transform:translateY(0); }
+}
+.vc-testimonials__quote-mark {
+  position:absolute;top:12px;right:24px;color:rgba(40,37,34,.16);
+  font-family:Georgia,serif;font-size:82px;line-height:1;
+}
+.vc-testimonials__stars { color:#5b4842;font-size:11px;letter-spacing:.2em; }
+.vc-testimonials__review blockquote {
+  position:relative;margin:17px 0 22px;font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(16px,1.5vw,20px);line-height:1.45;letter-spacing:-.025em;
+}
+.vc-testimonials__review-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  padding-top:15px;border-top:1px solid rgba(40,37,34,.2);
+}
+.vc-testimonials__review-footer > div { display:flex;flex-direction:column;gap:4px; }
+.vc-testimonials__review-footer strong { font-size:10px; }
+.vc-testimonials__review-footer span { font-size:9px;color:rgba(40,37,34,.72); }
+.vc-testimonials__review-footer small { font-size:8px;color:rgba(40,37,34,.58); }
+.vc-testimonials__verified {
+  width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;
+  border:1px solid rgba(40,37,34,.35);border-radius:50%;
+  font-family:Georgia,serif;font-size:11px;font-weight:700;letter-spacing:-.08em;
+}
+.vc-testimonials__controls {
+  position:absolute;right:0;bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.vc-testimonials__controls > button:not(.vc-testimonials__play) {
+  width:7px;height:7px;padding:0;border:0;border-radius:10px;
+  background:#aaa99f;cursor:pointer;transition:width .25s ease,background .25s ease;
+}
+.vc-testimonials__controls > button.is-active:not(.vc-testimonials__play) {
+  width:24px;background:var(--ink);
+}
+.vc-testimonials__controls .vc-testimonials__play {
+  width:29px;height:29px;display:grid;place-items:center;margin-left:7px;
+  border:1px solid rgba(21,22,19,.25);border-radius:50%;background:transparent;
+  color:var(--ink);font-size:10px;cursor:pointer;transition:background .2s ease;
+}
+.vc-testimonials__controls .vc-testimonials__play:hover { background:rgba(255,255,255,.55); }
+@media(max-width:950px) {
+  .vc-testimonials { padding-inline:40px; }
+  .vc-testimonials__inner { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:42px; }
+  .vc-testimonials__visual { padding-left:25px; }
+  .vc-testimonials__review { width:88%;padding:23px 22px; }
+  .vc-testimonials__review blockquote { font-size:16px; }
+}
+@media(max-width:700px) {
+  .vc-testimonials { padding:76px 23px 85px; }
+  .vc-testimonials__inner { grid-template-columns:1fr;gap:45px; }
+  .vc-testimonials__copy { padding:0; }
+  .vc-testimonials__copy h2 { margin:22px 0 18px;font-size:clamp(48px,12vw,65px); }
+  .vc-testimonials__description { font-size:12px; }
+  .vc-testimonials__invitation { margin-top:27px; }
+  .vc-testimonials__actions { gap:9px;margin-top:22px; }
+  .vc-testimonials__actions .button { flex:1;min-width:0;gap:12px;padding-inline:13px;font-size:10px; }
+  .vc-testimonials__demo-note { margin-top:17px; }
+  .vc-testimonials__visual { padding:0 0 42px 0; }
+  .vc-testimonials__photo-frame { aspect-ratio:.95; }
+  .vc-testimonials__review { left:0;bottom:0;width:min(390px,88%);min-height:0;padding:22px 21px 20px; }
+  .vc-testimonials__review blockquote { margin:13px 0 17px;font-size:17px; }
+  .vc-testimonials__controls { right:0;bottom:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vc-testimonials__photo,.vc-testimonials__controls > button { transition:none; }
+  .vc-testimonials__review { animation:none; }
+}
