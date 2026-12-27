@@ -1,9 +1,9 @@
-import Navbar from "./(public)/components/layout/navbar";
-import Footer from "./(public)/components/layout/footer";
-import HomeHero from "./(public)/components/home/hero";
-import LatestVehicles from "./(public)/components/home/latest-vehicles";
-import Testimonials from "./(public)/components/home/testimonials";
-import WhatWeDo from "./(public)/components/home/what-we-do";
+import Navbar from "./components/layout/navbar";
+import Footer from "./components/layout/footer";
+import HomeHero from "./components/home/hero";
+import LatestVehicles from "./components/home/latest-vehicles";
+import Testimonials from "./components/home/testimonials";
+import WhatWeDo from "./components/home/what-we-do";
 
 export default function Home() {
   return (

@@ -1,6 +1,6 @@
-import Navbar from "../(public)/components/layout/navbar";
-import Footer from "../(public)/components/layout/footer";
-import VehicleCatalog from "../(public)/components/catalog/vehicle-catalog";
+import Navbar from "../components/layout/navbar";
+import Footer from "../components/layout/footer";
+import VehicleCatalog from "../components/catalog/vehicle-catalog";
 
 export default function VehiclesPage() {
   return (

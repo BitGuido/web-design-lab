@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Navbar from "../(public)/components/layout/navbar";
-import Footer from "../(public)/components/layout/footer";
-import Hero from "../(public)/components/about/hero";
-import OurWay from "../(public)/components/about/our-way";
-import Deliveries from "../(public)/components/about/deliveries";
-import AboutCTA from "../(public)/components/about/cta";
+import Navbar from "../components/layout/navbar";
+import Footer from "../components/layout/footer";
+import Hero from "../components/about/hero";
+import OurWay from "../components/about/our-way";
+import Deliveries from "../components/about/deliveries";
+import AboutCTA from "../components/about/cta";
 
 export const metadata: Metadata = {
   title: "Sobre nosotros | Virtual Cars",
