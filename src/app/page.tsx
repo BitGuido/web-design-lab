@@ -1,42 +1,7 @@
 import Navbar from "./(public)/components/layout/navbar";
 import Footer from "./(public)/components/layout/footer";
 import HomeHero from "./(public)/components/home/hero";
-
-const vehicles = [
-  {
-    id: "01",
-    brand: "Fiat",
-    model: "Palio",
-    version: "Attractive",
-    year: "2017",
-    mileage: "95.400 km",
-    image:
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85",
-    tag: "Oportunidad",
-  },
-  {
-    id: "02",
-    brand: "Chevrolet",
-    model: "Onix",
-    version: "Joy",
-    year: "2017",
-    mileage: "130.600 km",
-    image:
-      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85",
-    tag: "Muy buen estado",
-  },
-  {
-    id: "03",
-    brand: "Peugeot",
-    model: "408",
-    version: "Allure HDI",
-    year: "2018",
-    mileage: "110.000 km",
-    image:
-      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=85",
-    tag: "Destacado",
-  },
-];
+import LatestVehicles from "./(public)/components/home/latest-vehicles";
 
 const benefits = [
   {
@@ -66,54 +31,7 @@ export default function Home() {
 
       <HomeHero />
 
-      <section className="inventory section-wrap" id="vehiculos">
-        <div className="section-topline">
-          <p className="eyebrow dark-eyebrow"><span /> NUESTRA SELECCIÓN</p>
-          <span className="section-index">01 / VEHÍCULOS</span>
-        </div>
-        <div className="section-heading">
-          <div>
-            <h2>Encontrá el que<br /><em>estás buscando.</em></h2>
-          </div>
-          <p>
-            Una selección de vehículos para que encuentres tu próxima opción.
-            Mirá los detalles y consultanos por disponibilidad.
-          </p>
-        </div>
-
-        <div className="vehicle-grid">
-          {vehicles.map((vehicle) => (
-            <article className="vehicle-card" key={vehicle.id}>
-              <div className="vehicle-photo">
-                <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.model}`} />
-                <span className="vehicle-tag">{vehicle.tag}</span>
-                <span className="vehicle-number">{vehicle.id}</span>
-              </div>
-              <div className="vehicle-info">
-                <div className="vehicle-title-row">
-                  <div>
-                    <p className="vehicle-brand">{vehicle.brand}</p>
-                    <h3>{vehicle.model}</h3>
-                    <p className="vehicle-version">{vehicle.version}</p>
-                  </div>
-                  <span className="vehicle-year">{vehicle.year}</span>
-                </div>
-                <div className="vehicle-meta">
-                  <span><i className="meta-icon">↗</i>{vehicle.mileage}</span>
-                  <span><i className="meta-icon">◷</i>Consultar detalles</span>
-                </div>
-                <a className="vehicle-link" href="#contacto">
-                  Consultar vehículo <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="inventory-footer">
-          <p>¿No encontraste lo que buscabas?</p>
-          <a href="#contacto">Contanos qué vehículo necesitás <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
+      <LatestVehicles />
 
       <section className="experience" id="nosotros">
         <div className="experience-visual">
