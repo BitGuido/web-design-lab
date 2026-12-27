@@ -12,7 +12,7 @@ const testimonials = [
       "Me acompañaron desde la primera consulta. Encontré justo lo que estaba buscando y todo fue mucho más simple de lo que imaginaba.",
     image:
       "https://images.unsplash.com/photo-1506629905607-d9a6d7e4f2a5?auto=format&fit=crop&w=1400&q=88",
-    alt: "Clienta junto a su vehículo después de la compra",
+    alt: "Retrato ilustrativo de una clienta",
   },
   {
     id: "02",
@@ -23,7 +23,7 @@ const testimonials = [
       "La atención fue excelente. Me explicaron cada detalle, pude resolver mis dudas y me llevé el auto que quería.",
     image:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1400&q=88",
-    alt: "Cliente sonriente durante la entrega de su vehículo",
+    alt: "Retrato ilustrativo de un cliente",
   },
   {
     id: "03",
@@ -34,7 +34,7 @@ const testimonials = [
       "Desde el primer mensaje sentí confianza. Me ayudaron a encontrar una opción que encajaba con lo que necesitaba.",
     image:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1400&q=88",
-    alt: "Clienta sonriente junto a su nuevo vehículo",
+    alt: "Retrato ilustrativo de una clienta",
   },
 ];
 
