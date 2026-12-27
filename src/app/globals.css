@@ -644,3 +644,100 @@ main { padding-top:140px; }
 @media(prefers-reduced-motion:reduce) {
   .vc-home-hero__visual img,.vc-home-hero__visual-caption a,.vc-home-hero__submit { transition:none; }
 }
+
+
+/* Virtual Cars: latest vehicles horizontal carousel */
+.vc-latest {
+  padding-top: 104px;
+  padding-bottom: 105px;
+}
+.vc-latest-heading {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:28px;
+  margin-bottom:38px;
+}
+.vc-latest-heading h2 {
+  margin:22px 0 0;
+  font-size:clamp(42px,5vw,66px);
+  line-height:1;
+  letter-spacing:-.07em;
+  font-weight:500;
+}
+.vc-latest-heading h2 em {
+  color:#8b8d80;
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:400;
+}
+.vc-latest-catalog-link {
+  display:inline-flex;
+  align-items:center;
+  gap:15px;
+  padding-bottom:7px;
+  border-bottom:1px solid var(--ink);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  transition:color .2s ease,border-color .2s ease;
+}
+.vc-latest-catalog-link:hover { color:#9b8410;border-color:var(--accent); }
+.vc-latest-catalog-link span { color:#9b8410;font-size:15px; }
+.vc-latest-carousel { position:relative; }
+.vc-latest-track {
+  display:grid;
+  grid-auto-columns:calc((100% - 40px) / 3);
+  grid-auto-flow:column;
+  gap:20px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+  padding:2px 1px 8px;
+}
+.vc-latest-track::-webkit-scrollbar { display:none; }
+.vc-latest-card { min-width:0;scroll-snap-align:start; }
+.vc-latest-card .vehicle-photo { height:clamp(190px,21vw,270px); }
+.vc-latest-arrow {
+  position:absolute;
+  z-index:2;
+  top:calc(50% - 22px);
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(21,22,19,.2);
+  border-radius:50%;
+  background:var(--white);
+  color:var(--ink);
+  box-shadow:0 4px 18px rgba(0,0,0,.08);
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.vc-latest-arrow:hover { background:var(--accent);transform:scale(1.05); }
+.vc-latest-arrow span { font-size:20px;line-height:1; }
+.vc-latest-arrow--previous { left:-22px; }
+.vc-latest-arrow--next { right:-22px; }
+.vc-latest-note { margin:19px 0 0;color:#85877e;font-size:9px;letter-spacing:.03em; }
+@media(max-width:950px) {
+  .vc-latest { padding-top:82px;padding-bottom:85px; }
+  .vc-latest-track { grid-auto-columns:calc((100% - 20px) / 2); }
+  .vc-latest-arrow--previous { left:-16px; }
+  .vc-latest-arrow--next { right:-16px; }
+}
+@media(max-width:600px) {
+  .vc-latest { padding-top:68px;padding-bottom:72px; }
+  .vc-latest-heading { align-items:start;flex-direction:column;gap:19px;margin-bottom:26px; }
+  .vc-latest-heading h2 { margin-top:18px;font-size:46px; }
+  .vc-latest-catalog-link { align-self:flex-end; }
+  .vc-latest-track { grid-auto-columns: minmax(0, 86%);gap:14px;padding-inline:1px; }
+  .vc-latest-card .vehicle-photo { height:235px; }
+  .vc-latest-arrow { top:105px;width:38px;height:38px; }
+  .vc-latest-arrow--previous { left:-13px; }
+  .vc-latest-arrow--next { right:-13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vc-latest-track { scroll-behavior:auto; }
+  .vc-latest-arrow,.vc-latest-catalog-link { transition:none; }
+}
