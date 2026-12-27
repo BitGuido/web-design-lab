@@ -78,7 +78,7 @@ export default function HomeHero() {
             </div>
           </div>
 
-          <form className="grid grid-cols-2 items-end gap-x-2.5 gap-y-[13px] sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(155px,.9fr] lg:gap-3" onSubmit={handleSearch}>
+          <form className="grid grid-cols-2 items-end gap-x-2.5 gap-y-[13px] sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(155px,.9fr)] lg:gap-3" onSubmit={handleSearch}>
             <label className="grid min-w-0 gap-[7px]">
               <span className="text-[9px] font-bold text-[#696b63]">Marca</span>
               <select className="h-11 min-w-0 w-full rounded-[3px] border border-[#151613]/15 bg-[#fffefa] px-[11px] text-[10px] text-[#151613] outline-none focus:border-[#a28a19] focus:ring-2 focus:ring-[#f5c400]/20 disabled:cursor-not-allowed disabled:bg-[#eeede8] disabled:text-[#a0a197] lg:h-[45px]" value={brand} onChange={(event) => { setBrand(event.target.value); setModel(""); }}>
