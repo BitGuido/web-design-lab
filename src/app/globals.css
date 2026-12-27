@@ -964,3 +964,66 @@ main { padding-top:140px; }
   .vc-what-we-do__image img,.vc-what-we-do__arrow,.vc-what-we-do__progress > button { transition:none; }
   .vc-what-we-do__content { animation:none; }
 }
+
+
+/* Virtual Cars: centered homepage closing section */
+.vc-home-closing {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  padding:clamp(100px,12vw,165px) 28px;
+  overflow:hidden;
+  background:var(--paper-deep);
+  text-align:center;
+}
+.vc-home-closing__inner {
+  position:relative;
+  z-index:1;
+  width:min(850px,100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.vc-home-closing__inner > .eyebrow { justify-content:center; }
+.vc-home-closing__inner h2 {
+  margin:27px 0 0;
+  font-size:clamp(44px,6.2vw,78px);
+  line-height:.99;
+  letter-spacing:-.075em;
+  font-weight:500;
+}
+.vc-home-closing__inner h2 em {
+  color:#8b8d80;
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:400;
+}
+.vc-home-closing__description {
+  max-width:690px;
+  margin:26px 0 0;
+  color:#707269;
+  font-size:14px;
+  line-height:1.95;
+}
+.vc-home-closing__actions {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:15px;
+  margin-top:38px;
+}
+.vc-home-closing__actions .button { min-width:205px; }
+.vc-home-closing__secondary {
+  border:1px solid rgba(21,22,19,.3);
+  color:var(--ink);
+}
+.vc-home-closing__secondary:hover {
+  background:var(--ink);
+  color:var(--white);
+}
+@media(max-width:600px) {
+  .vc-home-closing { padding:83px 23px 90px; }
+  .vc-home-closing__inner h2 { margin-top:22px;font-size:clamp(43px,11.5vw,58px); }
+  .vc-home-closing__description { margin-top:20px;font-size:12px; }
+  .vc-home-closing__actions { width:100%;flex-direction:column;gap:11px;margin-top:29px; }
+  .vc-home-closing__actions .button { width:min(100%,340px); }
+}
