@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const links = [
-  { label: "Inicio", href: "#inicio" },
-  { label: "Vehículos", href: "#vehiculos" },
-  { label: "Nosotros", href: "#nosotros" },
-  { label: "Contacto", href: "#contacto" },
+  { label: "Inicio", href: "/" },
+  { label: "Vehículos", href: "/vehicles" },
+  { label: "Nosotros", href: "/about" },
+  { label: "Contacto", href: "/contact" },
 ];
 
 function SearchForm({ mobile = false }: { mobile?: boolean }) {
