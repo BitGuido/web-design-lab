@@ -2,6 +2,7 @@ import Navbar from "./(public)/components/layout/navbar";
 import Footer from "./(public)/components/layout/footer";
 import HomeHero from "./(public)/components/home/hero";
 import LatestVehicles from "./(public)/components/home/latest-vehicles";
+import Testimonials from "./(public)/components/home/testimonials";
 
 const benefits = [
   {
@@ -32,6 +33,8 @@ export default function Home() {
       <HomeHero />
 
       <LatestVehicles />
+
+      <Testimonials />
 
       <section className="experience" id="nosotros">
         <div className="experience-visual">
