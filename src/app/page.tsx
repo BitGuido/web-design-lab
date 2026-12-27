@@ -5,27 +5,6 @@ import LatestVehicles from "./(public)/components/home/latest-vehicles";
 import Testimonials from "./(public)/components/home/testimonials";
 import WhatWeDo from "./(public)/components/home/what-we-do";
 
-const benefits = [
-  {
-    number: "01",
-    title: "Atención directa",
-    description:
-      "Hablás directamente con Tito. Sin intermediarios ni vueltas innecesarias.",
-  },
-  {
-    number: "02",
-    title: "Información clara",
-    description:
-      "Conocé cada vehículo, sus características y consultá todo lo que necesites.",
-  },
-  {
-    number: "03",
-    title: "Acompañamiento real",
-    description:
-      "Te ayudamos a encontrar una opción y coordinar los próximos pasos.",
-  },
-];
-
 export default function Home() {
   return (
     <main>
@@ -35,64 +14,66 @@ export default function Home() {
 
       <LatestVehicles />
 
-      <Testimonials />
-
       <WhatWeDo />
 
-      <section className="experience" id="nosotros">
-        <div className="experience-visual">
-          <div className="experience-photo" />
-          <div className="experience-stamp">
-            <span>VC</span>
-            <small>DESDE JUJUY<br />PARA VOS</small>
-          </div>
-          <p className="experience-caption">UNA EXPERIENCIA MÁS CERCANA.</p>
-        </div>
-        <div className="experience-copy">
-          <p className="eyebrow"><span /> CONOCÉ VIRTUAL CARS</p>
-          <h2>Los buenos<br />negocios empiezan<br /><em>con confianza.</em></h2>
-          <p className="experience-description">
-            En Virtual Cars creemos que elegir un vehículo es una decisión
-            importante. Por eso combinamos una experiencia digital simple
-            con algo que sigue siendo fundamental: la atención personal.
-          </p>
-          <a className="text-link" href="#contacto">Conocé nuestra propuesta <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
+      <Testimonials />
 
-      <section className="benefits section-wrap">
-        <div className="section-topline">
-          <p className="eyebrow dark-eyebrow"><span /> UNA EXPERIENCIA DIFERENTE</p>
-          <span className="section-index">02 / POR QUÉ VIRTUAL CARS</span>
-        </div>
-        <div className="benefit-grid">
-          {benefits.map((benefit) => (
-            <article className="benefit-card" key={benefit.number}>
-              <span className="benefit-number">{benefit.number}</span>
-              <h3>{benefit.title}</h3>
-              <p>{benefit.description}</p>
-              <span className="benefit-arrow" aria-hidden="true">↗</span>
-            </article>
-          ))}
+      <section className="vc-about" id="nosotros" aria-labelledby="vc-about-title">
+        <div className="vc-about__inner">
+          <div className="vc-about__visual">
+            <img
+              src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1500&q=88"
+              alt="Automóvil en un entorno urbano"
+              loading="lazy"
+            />
+            <span className="vc-about__visual-label">UNA MIRADA MÁS CERCANA</span>
+            <div className="vc-about__stamp">
+              <strong>VC</strong>
+              <span>VIRTUAL<br />CARS</span>
+            </div>
+            <p className="vc-about__caption">TU PRÓXIMO CAMINO EMPIEZA ACÁ.</p>
+          </div>
+
+          <div className="vc-about__content">
+            <p className="eyebrow dark-eyebrow"><span /> CONOCÉ VIRTUAL CARS</p>
+            <h2 id="vc-about-title">
+              Encontrar tu próximo vehículo puede ser <em>más simple.</em>
+            </h2>
+            <p className="vc-about__description">
+              Creamos un espacio para que puedas explorar opciones con claridad,
+              conocer cada vehículo y dar el siguiente paso con acompañamiento
+              personalizado. La experiencia empieza acá, pero continúa en una
+              conversación real con nuestro equipo.
+            </p>
+            <a className="vc-about__link" href="#contacto">
+              Hablemos de lo que estás buscando <span aria-hidden="true">↗</span>
+            </a>
+            <div className="vc-about__signature">
+              <span>VIRTUAL CARS</span>
+              <span>VEHÍCULOS · PERSONAS · NUEVOS CAMINOS</span>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="vc-home-closing" id="contacto">
+        <div className="vc-home-closing__decoration" aria-hidden="true">VC</div>
         <div className="vc-home-closing__inner">
-          <p className="eyebrow dark-eyebrow"><span /> EL PRÓXIMO PASO ES TUYO</p>
-          <h2>Encontrá tu próximo<br /><em>vehículo con nosotros.</em></h2>
+          <p className="eyebrow"><span /> EL PRÓXIMO PASO ES TUYO</p>
+          <h2>¿Listo para encontrar<br /><em>tu próximo vehículo?</em></h2>
           <p className="vc-home-closing__description">
-            Explorá nuestro catálogo y descubrí opciones para dar el próximo paso.
-            Y si querés conocernos mejor, estamos acá para contarte quiénes somos.
+            Explorá las opciones disponibles o conocé un poco más sobre
+            Virtual Cars. Estamos para ayudarte a dar el próximo paso.
           </p>
           <div className="vc-home-closing__actions">
             <a className="button button-primary" href="#vehiculos">
-              Ver catálogo <span aria-hidden="true">↗</span>
+              Explorar vehículos <span aria-hidden="true">↗</span>
             </a>
             <a className="button vc-home-closing__secondary" href="#nosotros">
               Conocé Virtual Cars <span aria-hidden="true">↗</span>
             </a>
           </div>
+          <span className="vc-home-closing__footnote">VIRTUAL CARS · ENCONTRÁ TU PRÓXIMO CAMINO</span>
         </div>
       </section>
 
