@@ -87,7 +87,7 @@ export default function WhatWeDo() {
             <span className="absolute bottom-[22px] right-[23px] text-[9px] font-bold tracking-[.15em] text-white [text-shadow:0_1px_8px_rgba(0,0,0,.55)]">{active.id} / 0{stories.length}</span>
           </div>
 
-          <article key={active.id} className="flex min-h-[355px] animate-[vc-content-in_.4s_ease_both] flex-col items-start justify-center bg-[#f2f1ed] px-[25px] py-[30px] sm:px-[35px] sm:py-[35px] lg:p-[clamp(35px,5vw,75px)]">
+          <article key={active.id} className="flex min-h-[355px] animate-vc-content-in flex-col items-start justify-center bg-[#f2f1ed] px-[25px] py-[30px] sm:px-[35px] sm:py-[35px] lg:p-[clamp(35px,5vw,75px)]">
             <p className="mb-[19px] text-[9px] font-bold tracking-[.16em] text-[#85877e] lg:mb-[25px]">{active.category}</p>
             <h3 className="m-0 max-w-[500px] text-[34px] font-medium leading-[1.08] tracking-[-.065em] sm:text-[clamp(27px,3.8vw,36px)] lg:text-[clamp(30px,3.3vw,45px)]">{active.title}</h3>
             <p className="mt-[17px] font-serif text-[19px] italic text-[#9a8310] sm:mt-[22px] sm:text-[21px]">{active.highlight}</p>

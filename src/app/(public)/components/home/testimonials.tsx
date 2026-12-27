@@ -98,7 +98,7 @@ export default function Testimonials() {
             </div>
           </div>
 
-          <article key={active.id} className="absolute bottom-0 left-0 z-[2] min-h-0 w-[88%] max-w-[390px] bg-[#e8aaa9] px-[21px] py-[22px] text-[#282522] shadow-[0_16px_45px_rgba(32,28,25,.13)] animate-[vc-review-in_.45s_ease_both] sm:w-[88%] sm:max-w-[410px] sm:px-[22px] sm:py-[23px] lg:min-h-[255px] lg:px-[30px] lg:py-[27px]">
+          <article key={active.id} className="absolute bottom-0 left-0 z-[2] min-h-0 w-[88%] max-w-[390px] bg-[#e8aaa9] px-[21px] py-[22px] text-[#282522] shadow-[0_16px_45px_rgba(32,28,25,.13)] animate-vc-review-in sm:w-[88%] sm:max-w-[410px] sm:px-[22px] sm:py-[23px] lg:min-h-[255px] lg:px-[30px] lg:py-[27px]">
             <div className="absolute right-6 top-3 font-serif text-[82px] leading-none text-[#282522]/15" aria-hidden="true">“</div>
             <div className="text-[11px] tracking-[.2em] text-[#5b4842]" aria-label="5 de 5 estrellas">★★★★★</div>
             <blockquote className="relative mb-[17px] mt-[13px] font-serif text-[17px] leading-[1.45] tracking-[-.025em] sm:mb-[22px] sm:mt-[17px] sm:text-[clamp(16px,1.5vw,20px)]">{active.quote}</blockquote>
