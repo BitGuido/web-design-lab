@@ -77,17 +77,23 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="contact-banner" id="contacto">
-        <div className="contact-glow" />
-        <div className="contact-content">
-          <p className="eyebrow"><span /> EL PRÓXIMO PASO ES TUYO</p>
-          <h2>¿Empezamos a<br /><em>buscar tu próximo auto?</em></h2>
-          <p>Estamos para ayudarte. Escribinos y hablemos de lo que estás buscando.</p>
-          <a className="button button-primary" href="#vehiculos">
-            Ver vehículos disponibles <span aria-hidden="true">↗</span>
-          </a>
+      <section className="vc-home-closing" id="contacto">
+        <div className="vc-home-closing__inner">
+          <p className="eyebrow dark-eyebrow"><span /> EL PRÓXIMO PASO ES TUYO</p>
+          <h2>Encontrá tu próximo<br /><em>vehículo con nosotros.</em></h2>
+          <p className="vc-home-closing__description">
+            Explorá nuestro catálogo y descubrí opciones para dar el próximo paso.
+            Y si querés conocernos mejor, estamos acá para contarte quiénes somos.
+          </p>
+          <div className="vc-home-closing__actions">
+            <a className="button button-primary" href="#vehiculos">
+              Ver catálogo <span aria-hidden="true">↗</span>
+            </a>
+            <a className="button vc-home-closing__secondary" href="#nosotros">
+              Conocé Virtual Cars <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
-        <div className="contact-mark">VC<span>.</span></div>
       </section>
 
       <Footer />
