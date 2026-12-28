@@ -53,7 +53,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 w-full text-[#151613]">
+    <header className="fixed z-[1000] inset-x-0 top-0 z-50 w-full text-[#151613]">
       <div className="relative z-[2] flex h-[70px] w-full items-center justify-between gap-4 border-b border-[#151613]/[.08] bg-[#f2f1ed] px-5 min-[701px]:gap-7 min-[701px]:px-[max(5.5vw,28px)]">
         <a className="inline-flex shrink-0 items-center gap-2.5" href="#inicio" aria-label="Virtual Cars, inicio">
           <span className="grid h-[35px] w-[35px] place-items-center rounded-full border border-[#151613] font-serif text-[13px] tracking-[-.08em] min-[701px]:h-[38px] min-[701px]:w-[38px]">VC</span>

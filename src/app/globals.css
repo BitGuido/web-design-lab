@@ -94,3 +94,32 @@
   outline: 3px solid rgba(245, 196, 0, 0.35);
   outline-offset: 2px;
 }
+
+/* VIRTUAL CARS - BRANCH CLUSTERS */
+
+.vc-branch-cluster {
+  background: transparent;
+  border: 0;
+}
+
+.vc-branch-cluster__inner {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 3px solid #fffefa;
+  border-radius: 50%;
+  background: #f5c400;
+  color: #151613;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(21, 22, 19, 0.25);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.vc-branch-cluster:hover .vc-branch-cluster__inner {
+  transform: scale(1.12);
+  box-shadow: 0 6px 20px rgba(21, 22, 19, 0.3);
+}

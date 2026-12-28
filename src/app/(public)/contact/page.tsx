@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "../components/layout/navbar";
 import Footer from "../components/layout/footer";
 import ContactHero from "../components/contact/hero";
+import ContactMethods from "../components/contact/contact-methods"
 import BranchLocator from "../components/contact/branch-locator";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function ContactPage() {
     <main className="min-h-screen bg-[#f2f1ed] pt-[140px] text-[#151613]">
       <Navbar />
       <ContactHero />
+      <ContactMethods />
       <BranchLocator />
       <Footer />
     </main>
