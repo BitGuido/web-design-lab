@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
-  Map,
+  MapContainer,
+  TileLayer,
   Marker,
-  NavigationControl,
-  setWorkerUrl,
-} from "maplibre-gl";
-import type { Branch } from "./branches-data";
+  ZoomControl,
+  useMap,
+} from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
-setWorkerUrl(
-  new URL(
-    "maplibre-gl/dist/maplibre-gl-worker.mjs",
-    import.meta.url
-  ).toString()
-);
+import type { Branch } from "./branches-data";
 
 type BranchMapProps = {
   branches: Branch[];
@@ -22,112 +19,116 @@ type BranchMapProps = {
   onSelect: (id: string) => void;
 };
 
+const headquartersIcon = L.divIcon({
+  className: "vc-leaflet-marker",
+  html: `
+    <div class="vc-leaflet-marker__main">
+      <span>★</span>
+    </div>
+  `,
+  iconSize: [42, 42],
+  iconAnchor: [21, 42],
+});
+
+const branchIcon = L.divIcon({
+  className: "vc-leaflet-marker",
+  html: `
+    <div class="vc-leaflet-marker__normal"></div>
+  `,
+  iconSize: [30, 30],
+  iconAnchor: [15, 30],
+});
+
+const selectedIcon = L.divIcon({
+  className: "vc-leaflet-marker",
+  html: `
+    <div class="vc-leaflet-marker__selected"></div>
+  `,
+  iconSize: [36, 36],
+  iconAnchor: [18, 36],
+});
+
+function MapController({
+  branch,
+}: {
+  branch?: Branch;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!branch?.coordinates) return;
+
+    map.flyTo(branch.coordinates.slice().reverse() as [number, number], 15, {
+      duration: 1.2,
+    });
+  }, [branch, map]);
+
+  return null;
+}
+
 export default function BranchMap({
   branches,
   selectedBranchId,
   onSelect,
 }: BranchMapProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<Map | null>(null);
-  const markersRef = useRef<Marker[]>([]);
+  const selectedBranch = branches.find(
+    (branch) => branch.id === selectedBranchId
+  );
 
-  // Inicialización del mapa
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = new Map({
-      container: containerRef.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
-      center: [-65.3, -24.18],
-      zoom: 12
-    });
-
-    map.addControl(
-      new NavigationControl({
-        showCompass: false,
-        visualizePitch: false,
-      }),
-      "top-right"
-    );
-
-    mapRef.current = map;
-
-    return () => {
-      markersRef.current.forEach((marker) => marker.remove());
-      markersRef.current = [];
-
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
-
-  // Marcadores de sucursales
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = [];
-
-    branches.forEach((branch) => {
-      if (!branch.coordinates) return;
-
-      const markerElement = document.createElement("button");
-
-      markerElement.type = "button";
-      markerElement.className = [
-        "vc-branch-marker",
-        branch.isHeadquarters ? "vc-branch-marker--main" : "",
-        branch.id === selectedBranchId ? "vc-branch-marker--active" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      markerElement.setAttribute(
-        "aria-label",
-        `Seleccionar ${branch.name}`
-      );
-
-      markerElement.innerHTML = `
-        <span class="vc-branch-marker__inner">
-          ${branch.isHeadquarters ? "★" : ""}
-        </span>
-      `;
-
-      markerElement.addEventListener("click", () => {
-        onSelect(branch.id);
-      });
-
-      const marker = new Marker({
-        element: markerElement,
-        anchor: "bottom",
-      })
-        .setLngLat(branch.coordinates)
-        .addTo(map);
-
-      markersRef.current.push(marker);
-    });
-
-    const selectedBranch = branches.find(
-      (branch) => branch.id === selectedBranchId
-    );
-
-    if (selectedBranch?.coordinates) {
-      map.flyTo({
-        center: selectedBranch.coordinates,
-        zoom: 15,
-        speed: 1.1,
-        curve: 1.4,
-        essential: true,
-      });
-    }
-  }, [branches, selectedBranchId, onSelect]);
+  const initialCoordinates: [number, number] =
+    selectedBranch?.coordinates
+      ? [
+          selectedBranch.coordinates[1],
+          selectedBranch.coordinates[0],
+        ]
+      : [-24.1858, -65.2995];
 
   return (
     <div className="relative h-full min-h-[390px] w-full overflow-hidden bg-[#e8e7e1] lg:min-h-[650px]">
-      <div ref={containerRef} className="absolute inset-0" />
+      <MapContainer
+        center={initialCoordinates}
+        zoom={12}
+        scrollWheelZoom
+        zoomControl={false}
+        className="h-full min-h-[390px] w-full lg:min-h-[650px]"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
 
-      <div className="pointer-events-none absolute bottom-5 left-5 z-[2] flex items-center gap-3 bg-[#fffefa] px-4 py-3 shadow-[0_8px_30px_rgba(21,22,19,.08)]">
+        <ZoomControl position="topright" />
+
+        <MapController branch={selectedBranch} />
+
+        {branches.map((branch) => {
+          if (!branch.coordinates) return null;
+
+          const position: [number, number] = [
+            branch.coordinates[1],
+            branch.coordinates[0],
+          ];
+
+          const icon = branch.isHeadquarters
+            ? headquartersIcon
+            : branch.id === selectedBranchId
+              ? selectedIcon
+              : branchIcon;
+
+          return (
+            <Marker
+              key={branch.id}
+              position={position}
+              icon={icon}
+              eventHandlers={{
+                click: () => onSelect(branch.id),
+              }}
+            />
+          );
+        })}
+      </MapContainer>
+
+      <div className="pointer-events-none absolute bottom-5 left-5 z-[500] flex items-center gap-3 bg-[#fffefa] px-4 py-3 shadow-[0_8px_30px_rgba(21,22,19,.08)]">
         <span className="grid h-8 w-8 place-items-center bg-[#f5c400] text-[13px]">
           ★
         </span>
@@ -136,7 +137,6 @@ export default function BranchMap({
           <span className="text-[9px] font-bold tracking-[.13em] text-[#151613]">
             CASA CENTRAL
           </span>
-
           <span className="text-[9px] text-[#85877e]">
             Virtual Cars · Jujuy
           </span>

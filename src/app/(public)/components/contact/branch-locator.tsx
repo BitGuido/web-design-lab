@@ -2,7 +2,14 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { branches } from "./branches-data";
-import BranchMap from "./branch-map";
+import dynamic from "next/dynamic";
+
+const BranchMap = dynamic(() => import("./branch-map"), {
+  ssr: false,
+  loading: () => (
+    <div className="min-h-[390px] w-full animate-pulse bg-[#e8e7e1] lg:min-h-[650px]" />
+  ),
+});
 
 export default function BranchLocator() {
   const initialBranch = branches[0];
