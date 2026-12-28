@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@import "maplibre-gl/dist/maplibre-gl.css";
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -49,5 +51,58 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* MAPA DE SUCURSALES */
+
+.vc-branch-marker {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fffefa;
+  background: #151613;
+  color: #f5c400;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(21, 22, 19, 0.25);
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.vc-branch-marker:hover {
+  transform: scale(1.12);
+}
+
+.vc-branch-marker--main {
+  width: 40px;
+  height: 40px;
+  background: #f5c400;
+  color: #151613;
+}
+
+.vc-branch-marker--active {
+  outline: 3px solid rgba(245, 196, 0, 0.35);
+  outline-offset: 3px;
+  transform: scale(1.12);
+}
+
+.vc-branch-marker__inner {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.vc-branch-marker--main .vc-branch-marker__inner {
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-branch-marker {
+    transition: none;
   }
 }
