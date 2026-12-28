@@ -129,7 +129,7 @@ function BranchMarkers({
       }
 
       clusterGroup = clusters;
-      map.addLayer(clusters);
+      map.addLayer(clusters as unknown as L.Layer);
     }
 
     initializeClusters().catch((error) => {
@@ -142,10 +142,7 @@ function BranchMarkers({
       cancelled = true;
 
       if (clusterGroup) {
-        if (map.hasLayer(clusterGroup)) {
-          map.removeLayer(clusterGroup);
-        }
-
+        map.removeLayer(clusterGroup as unknown as L.Layer);
         clusterGroup.clearLayers();
         clusterGroup = null;
       }
