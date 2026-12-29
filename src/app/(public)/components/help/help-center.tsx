@@ -1,37 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-
-const topics = [
-  {
-    number: "01",
-    title: "Comprar un vehículo",
-    description: "Conocé cómo consultar y avanzar con una compra.",
-    target: "comprar",
-    mark: "↗",
-  },
-  {
-    number: "02",
-    title: "Vender tu vehículo",
-    description: "Te acompañamos durante la gestión de venta.",
-    target: "vender",
-    mark: "↗",
-  },
-  {
-    number: "03",
-    title: "Financiación y permutas",
-    description: "Consultá las alternativas para tu operación.",
-    target: "operaciones",
-    mark: "↗",
-  },
-  {
-    number: "04",
-    title: "Documentación",
-    description: "Información sobre trámites y transferencias.",
-    target: "documentacion",
-    mark: "↗",
-  },
-];
+import { useMemo, useRef, useState } from "react";
 
 const questions = [
   {
@@ -116,12 +85,19 @@ const questions = [
   },
 ];
 
-const filters = ["TODAS", "COMPRAR", "VENTAS", "OPERACIONES", "DOCUMENTACIÓN", "VEHÍCULOS"];
+const categories = [
+  { label: "TODAS", value: "TODAS" },
+  { label: "COMPRAR", value: "COMPRAR" },
+  { label: "VENTAS", value: "VENTAS" },
+  { label: "OPERACIONES", value: "OPERACIONES" },
+  { label: "DOCUMENTACIÓN", value: "DOCUMENTACIÓN" },
+  { label: "VEHÍCULOS", value: "VEHÍCULOS" },
+];
 
 export default function HelpCenter() {
-  const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("TODAS");
-  const [openQuestion, setOpenQuestion] = useState<string | null>(null);
+    const [search, setSearch] = useState("");
+    const [activeFilter, setActiveFilter] = useState("TODAS");
+    const [openQuestion, setOpenQuestion] = useState<string | null>(null);
 
   const filteredQuestions = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -152,6 +128,37 @@ export default function HelpCenter() {
       });
     }, 50);
   }
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+    const categoryCounts = useMemo(() => {
+    return questions.reduce<Record<string, number>>((counts, item) => {
+        counts[item.category] = (counts[item.category] ?? 0) + 1;
+        return counts;
+    }, {});
+    }, []);
+
+    function scrollToResults() {
+    window.setTimeout(() => {
+        resultsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+        });
+    }, 100);
+    }
+
+    function selectCategory(category: string) {
+    setActiveFilter(category);
+    setOpenQuestion(null);
+    scrollToResults();
+    }
+
+    function handleSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setActiveFilter("TODAS");
+    setOpenQuestion(null);
+    scrollToResults();
+    }
 
   return (
     <main className="bg-[#f2f1ed] text-[#151613]">
@@ -201,247 +208,237 @@ export default function HelpCenter() {
               </div>
             </div>
           </div>
-
-          {/* BUSCADOR */}
-          <div className="mt-12 border border-[#151613]/10 bg-[#fffefa] p-2 sm:mt-16 sm:flex sm:items-center sm:gap-3 sm:p-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center text-[22px] text-[#85877e]" aria-hidden="true">
-              ⌕
-            </span>
-            <input
-              className="h-12 w-full bg-transparent px-2 text-[12px] text-[#151613] outline-none placeholder:text-[#a0a197] sm:text-[13px]"
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscá una pregunta, un tema o una palabra clave..."
-              aria-label="Buscar en el centro de ayuda"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="px-4 py-3 text-[10px] font-bold text-[#73756c] transition hover:text-[#151613]"
-              >
-                LIMPIAR
-              </button>
-            )}
-          </div>
         </div>
       </section>
 
-      {/* TEMAS */}
-      <section className="bg-[#fffefa] px-5 py-16 sm:px-8 sm:py-20 lg:px-[max(7vw,48px)]">
-        <div className="mx-auto w-full max-w-[1380px]">
-          <div className="mb-9 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="mb-0 text-[9px] font-bold tracking-[.18em] text-[#85877e]">
-                EXPLORÁ POR TEMA
-              </p>
-              <h2 className="mb-0 mt-3 text-[clamp(29px,4vw,42px)] font-medium tracking-[-.065em]">
-                ¿Qué necesitás saber?
-              </h2>
-            </div>
-            <p className="mb-0 max-w-[350px] text-[11px] leading-[1.8] text-[#85877e]">
-              Elegí una categoría para encontrar rápidamente la información
-              que estás buscando.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-px bg-[#151613]/10 sm:grid-cols-2 lg:grid-cols-4">
-            {topics.map((topic) => (
-              <button
-                key={topic.number}
-                type="button"
-                onClick={() => selectTopic(topic.target)}
-                className="group flex min-h-[190px] flex-col items-start bg-[#fffefa] p-6 text-left transition-colors hover:bg-[#f2f1ed] sm:p-7"
-              >
-                <div className="flex w-full items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-[.12em] text-[#a0a197]">
-                    {topic.number}
-                  </span>
-                  <span className="text-[17px] text-[#85877e] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#151613]">
-                    {topic.mark}
-                  </span>
-                </div>
-
-                <span className="mb-0 mt-8 text-[17px] font-medium tracking-[-.04em]">
-                  {topic.title}
-                </span>
-                <span className="mb-0 mt-2 max-w-[230px] text-[10px] leading-[1.8] text-[#85877e]">
-                  {topic.description}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PREGUNTAS FRECUENTES */}
-      <section
+      
+        {/* PREGUNTAS FRECUENTES */}
+        <section
         id="preguntas"
         className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:px-[max(7vw,48px)]"
-      >
+        >
         <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-12 lg:grid-cols-[.65fr_1.35fr] lg:gap-24">
-          <div>
+
+            {/* COLUMNA IZQUIERDA: CATEGORÍAS */}
+            <aside>
             <p className="mb-0 flex items-center gap-2.5 text-[9px] font-bold tracking-[.18em] text-[#85877e]">
-              <span className="h-0.5 w-[19px] bg-[#f5c400]" />
-              RESPUESTAS CLARAS
+                <span className="h-0.5 w-[19px] bg-[#f5c400]" />
+                CENTRO DE AYUDA
             </p>
 
             <h2 className="mb-0 mt-5 max-w-[430px] text-[clamp(36px,5vw,56px)] font-medium leading-[1] tracking-[-.075em]">
-              Preguntas
-              <em className="block font-serif font-normal text-[#85877e]">
-                frecuentes.
-              </em>
+                Encontrá lo que
+                <em className="block font-serif font-normal text-[#85877e]">
+                necesitás.
+                </em>
             </h2>
 
             <p className="mb-0 mt-6 max-w-[350px] text-[11px] leading-[2] text-[#73756c]">
-              Reunimos algunas de las consultas más habituales para que
-              encuentres la información que necesitás.
+                Explorá nuestras categorías y encontrá respuestas sobre cada
+                parte de tu experiencia con Virtual Cars.
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-2">
-              {filters.map((filter) => (
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() => {
-                    setActiveFilter(filter);
-                    setOpenQuestion(null);
-                  }}
-                  aria-pressed={activeFilter === filter}
-                  className={`border px-3 py-2 text-[8px] font-bold tracking-[.08em] transition ${
-                    activeFilter === filter
-                      ? "border-[#151613] bg-[#151613] text-[#fffefa]"
-                      : "border-[#151613]/15 bg-transparent text-[#73756c] hover:border-[#151613]"
-                  }`}
+            <div className="mt-10 border-t border-[#151613]/15">
+
+                {categories.map((category, index) => {
+                const count =
+                    category.value === "TODAS"
+                    ? questions.length
+                    : categoryCounts[category.value] ?? 0;
+
+                const selected = activeFilter === category.value;
+
+                return (
+                    <button
+                    key={category.value}
+                    type="button"
+                    onClick={() => selectCategory(category.value)}
+                    aria-pressed={selected}
+                    className={`group flex w-full items-center justify-between border-b border-[#151613]/15 py-5 text-left transition ${
+                        selected
+                        ? "border-l-2 border-l-[#f5c400] pl-4"
+                        : "border-l-2 border-l-transparent pl-4 hover:border-l-[#f5c400]"
+                    }`}
+                    >
+                    <span className="flex flex-col gap-2">
+                        <span
+                        className={`text-[11px] font-bold tracking-[.09em] transition-colors ${
+                            selected
+                            ? "text-[#151613]"
+                            : "text-[#73756c] group-hover:text-[#151613]"
+                        }`}
+                        >
+                        {category.label}
+                        </span>
+
+                        <span className="text-[9px] text-[#85877e]">
+                        {count} {count === 1 ? "pregunta" : "preguntas"}
+                        </span>
+                    </span>
+
+                    <span
+                        className={`text-[16px] transition-transform ${
+                        selected
+                            ? "translate-x-1 text-[#151613]"
+                            : "text-[#a0a197] group-hover:translate-x-1"
+                        }`}
+                        aria-hidden="true"
+                    >
+                        →
+                    </span>
+                    </button>
+                );
+                })}
+            </div>
+            </aside>
+
+            {/* COLUMNA DERECHA: BUSCADOR Y RESPUESTAS */}
+            <div ref={resultsRef} className="scroll-mt-28">
+
+            {/* BUSCADOR */}
+            <form
+                onSubmit={handleSearch}
+                className="mb-9 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
+            >
+                <div className="flex min-h-[54px] flex-1 items-center border border-[#151613]/15 bg-[#fffefa] px-4">
+                <span
+                    className="mr-3 text-[21px] text-[#85877e]"
+                    aria-hidden="true"
                 >
-                  {filter}
+                    ⌕
+                </span>
+
+                <input
+                    className="h-[52px] min-w-0 flex-1 bg-transparent text-[12px] text-[#151613] outline-none placeholder:text-[#a0a197] sm:text-[13px]"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="¿Qué estás buscando?"
+                    aria-label="Buscar preguntas y respuestas"
+                />
+
+                {search && (
+                    <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="ml-2 text-[9px] font-bold text-[#85877e] hover:text-[#151613]"
+                    >
+                    ✕
+                    </button>
+                )}
+                </div>
+
+                <button
+                type="submit"
+                className="flex min-h-[54px] items-center justify-center gap-5 bg-[#151613] px-7 text-[10px] font-bold text-[#fffefa] transition hover:bg-[#30312b]"
+                >
+                Buscar
+                <span aria-hidden="true">↗</span>
                 </button>
-              ))}
-            </div>
-          </div>
+            </form>
 
-          <div>
+            {/* ENCABEZADO DE RESULTADOS */}
             <div className="mb-5 flex items-center justify-between border-b border-[#151613]/15 pb-4">
-              <span className="text-[9px] font-bold tracking-[.14em] text-[#85877e]">
-                BASE DE CONOCIMIENTO
-              </span>
-              <span className="text-[10px] tabular-nums text-[#85877e]">
+                <span className="text-[9px] font-bold tracking-[.14em] text-[#85877e]">
+                {search.trim() ? "RESULTADOS DE BÚSQUEDA" : "PREGUNTAS Y RESPUESTAS"}
+                </span>
+
+                <span className="text-[10px] tabular-nums text-[#85877e]">
                 {filteredQuestions.length.toString().padStart(2, "0")} RESULTADOS
-              </span>
+                </span>
             </div>
 
+            {/* LISTADO */}
             <div className="flex flex-col">
-              {filteredQuestions.map((item, index) => {
+                {filteredQuestions.map((item, index) => {
                 const isOpen = openQuestion === item.id;
 
                 return (
-                  <article
+                    <article
                     key={item.id}
                     id={item.id}
                     className="scroll-mt-28 border-b border-[#151613]/15"
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenQuestion(isOpen ? null : item.id)
-                      }
-                      className="flex w-full items-center gap-4 py-6 text-left sm:py-7"
-                      aria-expanded={isOpen}
                     >
-                      <span className="hidden w-7 shrink-0 text-[9px] font-bold text-[#b0afa6] sm:block">
+                    <button
+                        type="button"
+                        onClick={() =>
+                        setOpenQuestion(isOpen ? null : item.id)
+                        }
+                        className="flex w-full items-center gap-4 py-6 text-left sm:py-7"
+                        aria-expanded={isOpen}
+                    >
+                        <span className="hidden w-7 shrink-0 text-[9px] font-bold text-[#b0afa6] sm:block">
                         {(index + 1).toString().padStart(2, "0")}
-                      </span>
+                        </span>
 
-                      <span className="flex-1">
+                        <span className="flex-1">
                         <span className="mb-2 block text-[8px] font-bold tracking-[.14em] text-[#85877e]">
-                          {item.category}
+                            {item.category}
                         </span>
-                        <span className="block text-[13px] font-medium leading-[1.5] tracking-[-.02em] sm:text-[15px]">
-                          {item.question}
-                        </span>
-                      </span>
 
-                      <span
+                        <span className="block text-[13px] font-medium leading-[1.5] tracking-[-.02em] sm:text-[15px]">
+                            {item.question}
+                        </span>
+                        </span>
+
+                        <span
                         className={`grid h-8 w-8 shrink-0 place-items-center border border-[#151613]/15 text-[17px] transition ${
-                          isOpen
+                            isOpen
                             ? "rotate-45 border-[#f5c400] bg-[#f5c400]"
                             : "rotate-0"
                         }`}
                         aria-hidden="true"
-                      >
+                        >
                         +
-                      </span>
+                        </span>
                     </button>
 
                     <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ${
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ${
                         isOpen
-                          ? "grid-rows-[1fr] opacity-100"
-                          : "grid-rows-[0fr] opacity-0"
-                      }`}
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
                     >
-                      <div className="overflow-hidden">
+                        <div className="overflow-hidden">
                         <p className="mb-0 max-w-[650px] pb-7 pl-0 text-[11px] leading-[2] text-[#73756c] sm:pl-11 sm:text-[12px]">
-                          {item.answer}
+                            {item.answer}
                         </p>
-                      </div>
+                        </div>
                     </div>
-                  </article>
+                    </article>
                 );
-              })}
+                })}
 
-              {filteredQuestions.length === 0 && (
+                {filteredQuestions.length === 0 && (
                 <div className="py-14 text-center">
-                  <span className="text-[28px] text-[#a0a197]">⌕</span>
-                  <p className="mb-0 mt-3 text-[14px] font-medium">
+                    <span className="text-[28px] text-[#a0a197]">⌕</span>
+
+                    <p className="mb-0 mt-3 text-[14px] font-medium">
                     No encontramos resultados.
-                  </p>
-                  <p className="mb-0 mt-2 text-[11px] text-[#85877e]">
+                    </p>
+
+                    <p className="mb-0 mt-2 text-[11px] text-[#85877e]">
                     Probá con otras palabras o cambiá la categoría.
-                  </p>
-                  <button
+                    </p>
+
+                    <button
                     type="button"
                     onClick={() => {
-                      setSearch("");
-                      setActiveFilter("TODAS");
+                        setSearch("");
+                        setActiveFilter("TODAS");
+                        setOpenQuestion(null);
                     }}
                     className="mt-5 border-b border-[#151613] pb-1 text-[10px] font-bold"
-                  >
+                    >
                     Ver todas las preguntas
-                  </button>
+                    </button>
                 </div>
-              )}
+                )}
             </div>
-          </div>
+            </div>
         </div>
-      </section>
-
-      {/* CONTACTO */}
-      <section className="bg-[#151613] px-5 py-16 text-[#fffefa] sm:px-8 sm:py-20 lg:px-[max(7vw,48px)]">
-        <div className="mx-auto flex w-full max-w-[1380px] flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
-          <div>
-            <p className="mb-0 text-[9px] font-bold tracking-[.18em] text-white/50">
-              ¿NO ENCONTRASTE LO QUE BUSCABAS?
-            </p>
-            <h2 className="mb-0 mt-4 max-w-[600px] text-[clamp(30px,5vw,48px)] font-medium leading-[1.05] tracking-[-.065em]">
-              Estamos para ayudarte.
-            </h2>
-            <p className="mb-0 mt-4 max-w-[470px] text-[11px] leading-[1.9] text-white/55">
-              Si tu consulta es más específica, ponete en contacto con
-              nuestro equipo. Vamos a ayudarte a encontrar una respuesta.
-            </p>
-          </div>
-
-          <a
-            href="/contact"
-            className="inline-flex min-h-[50px] w-full items-center justify-center gap-8 bg-[#f5c400] px-7 text-[10px] font-bold text-[#151613] transition hover:-translate-y-0.5 hover:bg-[#ffda36] sm:w-auto sm:min-w-[210px] motion-reduce:transition-none"
-          >
-            Ir a contacto
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
+        </section>
     </main>
   );
 }
