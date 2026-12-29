@@ -96,7 +96,30 @@ export default function Footer() {
         <div className="min-h-0 overflow-hidden">
           <div className={`mx-auto grid max-w-[1500px] grid-cols-1 gap-[35px] px-6 transition-[padding] duration-[550ms] sm:grid-cols-2 sm:gap-10 sm:px-[max(5.5vw,28px)] lg:gap-[clamp(40px,9vw,140px)] ${helpOpen ? "pb-[37px] pt-[34px] sm:pb-[46px] sm:pt-[43px]" : "py-0"} vc-footer-extra-grid`}>
             <FooterColumn kicker="ESTAMOS PARA AYUDARTE" title="Ayuda" id="footer-help-title">
-              {helpLinks.map((item) => <li key={item}><FooterLink>{item}</FooterLink></li>)}
+              {helpLinks.map((item) => {
+                const destinations: Record<string, string> = {
+                  "Avisos importantes": "/help#preguntas",
+                  "Centro de ayuda": "/help",
+                  "Preguntas frecuentes": "/help#preguntas",
+                  "Cómo comprar un vehículo": "/help#comprar",
+                  "Cómo consultar por un vehículo": "/help#consultar",
+                  "Información sobre reservas": "/help#reservas",
+                  "Financiación": "/help#financiacion",
+                  "Permutas": "/help#permuta",
+                  "Proceso de transferencia": "/help#transferencia",
+                  "Documentación necesaria": "/help#documentacion",
+                  "Garantías": "/help#garantias",
+                  "Disponibilidad de vehículos": "/help#disponibilidad",
+                };
+
+                return (
+                  <li key={item}>
+                    <FooterLink href={destinations[item] ?? "/help"}>
+                      {item}
+                    </FooterLink>
+                  </li>
+                );
+              })}
             </FooterColumn>
             <FooterColumn kicker="TRANSPARENCIA Y CONFIANZA" title="Información legal" id="footer-legal-title">
               {legalLinks.map((item) => <li key={item}><FooterLink>{item}</FooterLink></li>)}

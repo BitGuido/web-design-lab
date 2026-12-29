@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Navbar from "../components/layout/navbar";
 import Footer from "../components/layout/footer";
 import ContactHero from "../components/contact/hero";
-import ContactMethods from "../components/contact/contact-methods"
+import ContactMethods from "../components/contact/contact-methods";
 import BranchLocator from "../components/contact/branch-locator";
+import ContactForm from "../components/contact/contact-form";
 
 export const metadata: Metadata = {
   title: "Contacto | Virtual Cars",
@@ -18,6 +19,7 @@ export default function ContactPage() {
       <ContactHero />
       <ContactMethods />
       <BranchLocator />
+      <ContactForm />
       <Footer />
     </main>
   );
