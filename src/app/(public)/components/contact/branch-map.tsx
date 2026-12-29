@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -35,6 +35,52 @@ function MapController({ branch }: { branch?: Branch }) {
   return null;
 }
 
+function createBranchMarkers(
+  group: L.MarkerClusterGroup,
+  branches: Branch[],
+  selectedBranchId: string,
+  onSelect: (id: string) => void
+) {
+  group.clearLayers();
+
+  branches.forEach((branch) => {
+    if (!branch.coordinates) return;
+
+    const position: [number, number] = [
+      branch.coordinates[1],
+      branch.coordinates[0],
+    ];
+
+    const isSelected = branch.id === selectedBranchId;
+
+    const icon = L.divIcon({
+      className: "vc-leaflet-marker",
+      html: branch.isHeadquarters
+        ? `<div class="vc-leaflet-marker__main"><span>★</span></div>`
+        : isSelected
+          ? `<div class="vc-leaflet-marker__selected"></div>`
+          : `<div class="vc-leaflet-marker__normal"></div>`,
+      iconSize: branch.isHeadquarters
+        ? [42, 42]
+        : isSelected
+          ? [36, 36]
+          : [30, 30],
+      iconAnchor: branch.isHeadquarters
+        ? [21, 42]
+        : isSelected
+          ? [18, 36]
+          : [15, 30],
+    });
+
+    const marker = L.marker(position, { icon });
+
+    marker.on("click", () => {
+      onSelect(branch.id);
+    });
+
+    group.addLayer(marker);
+  });
+}
 
 function BranchMarkers({
   branches,
@@ -43,53 +89,37 @@ function BranchMarkers({
 }: BranchMapProps) {
   const map = useMap();
 
+  const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+
+  const branchesRef = useRef(branches);
+  const selectedIdRef = useRef(selectedBranchId);
+  const onSelectRef = useRef(onSelect);
+
+  useEffect(() => {
+    branchesRef.current = branches;
+    selectedIdRef.current = selectedBranchId;
+    onSelectRef.current = onSelect;
+  }, [branches, selectedBranchId, onSelect]);
+
+  // Inicializar el grupo de clusters.
   useEffect(() => {
     let cancelled = false;
-    let clusterGroup: L.LayerGroup | null = null;
 
     async function initializeClusters() {
-      const { MarkerClusterGroup } = await import("leaflet.markercluster");
+      // Cargar el plugin antes de utilizar la API de Leaflet.
+      await import("leaflet.markercluster");
 
       if (cancelled) return;
 
-      const headquartersIcon = L.divIcon({
-        className: "vc-leaflet-marker",
-        html: `
-          <div class="vc-leaflet-marker__main">
-            <span>★</span>
-          </div>
-        `,
-        iconSize: [42, 42],
-        iconAnchor: [21, 42],
-      });
-
-      const branchIcon = L.divIcon({
-        className: "vc-leaflet-marker",
-        html: `
-          <div class="vc-leaflet-marker__normal"></div>
-        `,
-        iconSize: [30, 30],
-        iconAnchor: [15, 30],
-      });
-
-      const selectedIcon = L.divIcon({
-        className: "vc-leaflet-marker",
-        html: `
-          <div class="vc-leaflet-marker__selected"></div>
-        `,
-        iconSize: [36, 36],
-        iconAnchor: [18, 36],
-      });
-
-      const clusters = new MarkerClusterGroup({
+      const clusters = L.markerClusterGroup({
         maxClusterRadius: 55,
         zoomToBoundsOnClick: true,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
         animate: true,
 
-        iconCreateFunction: (cluster) => {
-          return L.divIcon({
+        iconCreateFunction: (cluster) =>
+          L.divIcon({
             className: "vc-branch-cluster",
             html: `
               <div class="vc-branch-cluster__inner">
@@ -98,29 +128,7 @@ function BranchMarkers({
             `,
             iconSize: [48, 48],
             iconAnchor: [24, 24],
-          });
-        },
-      });
-
-      branches.forEach((branch) => {
-        if (!branch.coordinates) return;
-
-        const position: [number, number] = [
-          branch.coordinates[1],
-          branch.coordinates[0],
-        ];
-
-        const icon = branch.isHeadquarters
-          ? headquartersIcon
-          : branch.id === selectedBranchId
-            ? selectedIcon
-            : branchIcon;
-
-        const marker = L.marker(position, { icon });
-
-        marker.on("click", () => onSelect(branch.id));
-
-        clusters.addLayer(marker);
+          }),
       });
 
       if (cancelled) {
@@ -128,30 +136,54 @@ function BranchMarkers({
         return;
       }
 
-      clusterGroup = clusters;
-      map.addLayer(clusters as unknown as L.Layer);
+      clusterRef.current = clusters;
+
+      // Agregar los marcadores actuales.
+      createBranchMarkers(
+        clusters,
+        branchesRef.current,
+        selectedIdRef.current,
+        onSelectRef.current
+      );
+
+      map.addLayer(clusters);
     }
 
     initializeClusters().catch((error) => {
       if (!cancelled) {
-        console.error("Error inicializando sucursales:", error);
+        console.error("Error inicializando clusters:", error);
       }
     });
 
     return () => {
       cancelled = true;
 
-      if (clusterGroup) {
-        map.removeLayer(clusterGroup as unknown as L.Layer);
-        clusterGroup.clearLayers();
-        clusterGroup = null;
+      const clusters = clusterRef.current;
+
+      if (clusters) {
+        map.removeLayer(clusters);
+        clusters.clearLayers();
+        clusterRef.current = null;
       }
     };
-  }, [map, branches, selectedBranchId, onSelect]);
+  }, [map]);
+
+  // Actualizar los marcadores cuando cambian las sucursales.
+  useEffect(() => {
+    const clusters = clusterRef.current;
+
+    if (!clusters) return;
+
+    createBranchMarkers(
+      clusters,
+      branches,
+      selectedBranchId,
+      onSelect
+    );
+  }, [branches, selectedBranchId, onSelect]);
 
   return null;
 }
-
 
 export default function BranchMap({
   branches,
