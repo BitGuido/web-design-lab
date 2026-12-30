@@ -36,11 +36,6 @@ function getFeatureValue(
 }
 
 function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
-  const prices = vehicles.map((vehicle) => vehicle.price);
-  const mileages = vehicles.map((vehicle) => vehicle.mileage);
-
-  const lowestPrice = Math.min(...prices);
-  const lowestMileage = Math.min(...mileages);
 
   const basicRows: ComparisonRow[] = [
     {
@@ -90,7 +85,6 @@ function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
       values: vehicles.map((vehicle) =>
         formatVehiclePrice(vehicle.price),
       ),
-      winnerIndex: prices.indexOf(lowestPrice),
     },
     {
       key: "mileage",
@@ -101,7 +95,6 @@ function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
         (vehicle) =>
           `${formatVehicleMileage(vehicle.mileage)} km`,
       ),
-      winnerIndex: mileages.indexOf(lowestMileage),
     },
   ];
 
@@ -156,62 +149,49 @@ function DifferenceSummary({
 }) {
   const prices = vehicles.map((vehicle) => vehicle.price);
   const mileages = vehicles.map((vehicle) => vehicle.mileage);
-  const years = vehicles.map((vehicle) => vehicle.year);
 
   const priceDifference = Math.max(...prices) - Math.min(...prices);
   const mileageDifference =
     Math.max(...mileages) - Math.min(...mileages);
-  const newestYear = Math.max(...years);
+
+  const items = [
+    {
+      label: "DIFERENCIA DE PRECIO",
+      value: formatVehiclePrice(priceDifference),
+      description: "Entre el más económico y el más caro.",
+    },
+    {
+      label: "DIFERENCIA DE RECORRIDO",
+      value: `${formatVehicleMileage(mileageDifference)} km`,
+      description: "Diferencia entre los kilometrajes.",
+    },
+    {
+      label: "VEHÍCULOS COMPARADOS",
+      value: String(vehicles.length),
+      description: "Comparación simultánea.",
+    },
+  ];
 
   return (
-    <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <article className="border border-[#151613]/10 bg-[#fffefa] p-5">
-        <p className="m-0 text-[9px] font-bold tracking-[.12em] text-[#85877e]">
-          DIFERENCIA DE PRECIO
-        </p>
-        <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
-          {formatVehiclePrice(priceDifference)}
-        </p>
-        <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
-          Entre el más económico y el más caro.
-        </p>
-      </article>
+    <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map((item) => (
+        <article
+          key={item.label}
+          className="border border-[#151613]/10 bg-[#fffefa] p-5"
+        >
+          <p className="m-0 text-[9px] font-bold tracking-[.12em] text-[#85877e]">
+            {item.label}
+          </p>
 
-      <article className="border border-[#151613]/10 bg-[#fffefa] p-5">
-        <p className="m-0 text-[9px] font-bold tracking-[.12em] text-[#85877e]">
-          DIFERENCIA DE RECORRIDO
-        </p>
-        <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
-          {formatVehicleMileage(mileageDifference)} km
-        </p>
-        <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
-          Diferencia entre kilometrajes.
-        </p>
-      </article>
+          <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
+            {item.value}
+          </p>
 
-      <article className="border border-[#151613]/10 bg-[#fffefa] p-5">
-        <p className="m-0 text-[9px] font-bold tracking-[.12em] text-[#85877e]">
-          MODELO MÁS RECIENTE
-        </p>
-        <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
-          {newestYear}
-        </p>
-        <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
-          Año más alto entre los seleccionados.
-        </p>
-      </article>
-
-      <article className="border border-[#151613]/10 bg-[#fffefa] p-5">
-        <p className="m-0 text-[9px] font-bold tracking-[.12em] text-[#85877e]">
-          VEHÍCULOS COMPARADOS
-        </p>
-        <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
-          {vehicles.length}
-        </p>
-        <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
-          Comparación simultánea.
-        </p>
-      </article>
+          <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
+            {item.description}
+          </p>
+        </article>
+      ))}
     </section>
   );
 }
@@ -251,29 +231,6 @@ export default function ComparisonDashboard({
   }, [visibleRows]);
 
   if (vehicles.length < 2) return null;
-
-  const priceDifference =
-    Math.max(...vehicles.map((vehicle) => vehicle.price)) -
-    Math.min(...vehicles.map((vehicle) => vehicle.price));
-
-  const mileageDifference =
-    Math.max(...vehicles.map((vehicle) => vehicle.mileage)) -
-    Math.min(...vehicles.map((vehicle) => vehicle.mileage));
-
-  const differences = [
-    {
-      label: "Precio",
-      value: formatVehiclePrice(priceDifference),
-      description:
-        "Diferencia entre el precio más alto y el más bajo.",
-    },
-    {
-      label: "Kilometraje",
-      value: `${formatVehicleMileage(mileageDifference)} km`,
-      description:
-        "Diferencia entre el mayor y el menor recorrido.",
-    },
-  ];
 
   return (
     <section id="comparacion" className="scroll-mt-[155px]">
@@ -379,9 +336,6 @@ export default function ComparisonDashboard({
                       </th>
 
                       {row.values.map((value, valueIndex) => {
-                        const isWinner =
-                          row.winnerIndex === valueIndex &&
-                          isDifferent;
 
                         const isMissing = value === NOT_INFORMED;
 
@@ -389,25 +343,12 @@ export default function ComparisonDashboard({
                           <td
                             key={`${row.key}-${valueIndex}`}
                             className={`px-4 py-4 text-[11px] ${
-                              isWinner
-                                ? "font-bold text-[#526c5c]"
-                                : isMissing
-                                  ? "font-normal italic text-[#a0a197]"
-                                  : "font-medium text-[#20221e]"
+                                isMissing
+                                ? "font-normal italic text-[#a0a197]"
+                                : "font-medium text-[#20221e]"
                             }`}
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              {value}
-
-                              {isWinner && (
-                                <span
-                                  className="text-[9px]"
-                                  title="Valor destacado en esta característica"
-                                >
-                                  ↑
-                                </span>
-                              )}
-                            </span>
+                            >
+                            {value}
                           </td>
                         );
                       })}
@@ -424,37 +365,6 @@ export default function ComparisonDashboard({
             No hay diferencias en los datos disponibles.
           </p>
         )}
-      </div>
-
-      <div className="mt-10">
-        <p className="mb-2 text-[9px] font-bold tracking-[.17em] text-[#85877e]">
-          RESUMEN DE DIFERENCIAS
-        </p>
-        <h3 className="m-0 text-[21px] font-semibold tracking-[-.045em] text-[#20221e]">
-          Lo que cambia entre ellos
-        </h3>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {differences.map((item) => (
-            <article
-              key={item.label}
-              className="flex items-center justify-between gap-4 border border-[#151613]/10 bg-[#fffefa] p-5"
-            >
-              <div>
-                <p className="m-0 text-[11px] font-semibold text-[#20221e]">
-                  {item.label}
-                </p>
-                <p className="mb-0 mt-2 text-[9px] text-[#85877e]">
-                  {item.description}
-                </p>
-              </div>
-
-              <strong className="shrink-0 text-[14px] text-[#20221e]">
-                {item.value}
-              </strong>
-            </article>
-          ))}
-        </div>
       </div>
 
       <p className="mb-0 mt-8 border-l-2 border-[#f5c400] bg-[#e8e7e1]/60 px-4 py-4 text-[10px] leading-[1.8] text-[#77796f]">

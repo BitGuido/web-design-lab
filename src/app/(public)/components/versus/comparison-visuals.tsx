@@ -1,6 +1,5 @@
 import type { Vehicle } from "../catalog/vehicles-data";
 import { formatVehiclePrice } from "../catalog/vehicles-data";
-import { getFeatureDisplayValue } from "../catalog/vehicle-features";
 
 const COLORS = ["#d1a900", "#647c70", "#85877e"];
 
