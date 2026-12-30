@@ -1,17 +1,121 @@
+import {
+  createVehicleFeatures,
+  type VehicleFeature,
+  type VehicleFeatureInput,
+} from "./vehicle-features";
+
 export type Vehicle = {
+  // Identificación
   id: number;
+  slug: string;
+
+  // Información principal
   brand: string;
   model: string;
   version: string;
   year: number;
+  description: string;
+
+  // Información económica
   mileage: number;
   price: number;
+  currency: "ARS" | "USD";
+
+  // Categoría e imágenes
   category: string;
   image: string;
-  featured?: boolean;
+  images: string[];
+
+  // Publicación
+  featured: boolean;
+  status: "available" | "reserved" | "sold";
+  publishedAt: string;
+
+  // Características dinámicas
+  features: VehicleFeature[];
+
+  // Datos comerciales
+  commercialInfo: {
+    acceptsTradeIn: boolean;
+    priceNegotiable: boolean;
+    financingAvailable: boolean;
+    immediateDelivery: boolean;
+    acceptsUsedVehicle: boolean;
+    warrantyAvailable: boolean;
+    documentationUpToDate: boolean;
+    transferIncluded: boolean;
+    commercialNotes: string | null;
+  };
+
+  // Solo para los datos de demostración del preview.
+  demoFeatures?: Record<string, VehicleFeatureInput>;
 };
 
-export const vehicles: Vehicle[] = [
+type VehicleSeed = Pick<
+  Vehicle,
+  | "id"
+  | "brand"
+  | "model"
+  | "version"
+  | "year"
+  | "mileage"
+  | "price"
+  | "category"
+  | "image"
+>;
+
+const demoFeatures = {
+  combustible: "Nafta",
+  transmision: "CVT",
+  motor: "2.0",
+  carroceria: "Sedán",
+  puertas: 4,
+  traccion: "Delantera",
+  color: "Blanco",
+
+  "airbag-conductor": true,
+  "airbag-acompanante": true,
+  "airbags-laterales": true,
+  "airbags-cortina": true,
+  abs: true,
+  "control-estabilidad": true,
+  "control-traccion": true,
+  "camara-retroceso": true,
+  "isofix": true,
+
+  cilindrada: 1987,
+  potencia: 170,
+  torque: 200,
+  "cantidad-cilindros": 4,
+  aspiracion: "Natural",
+  "capacidad-tanque": 50,
+  "consumo-mixto": 7.0,
+
+  bluetooth: true,
+  "android-auto": true,
+  "apple-carplay": true,
+  gps: false,
+  "puertos-usb": 2,
+
+  "aire-acondicionado": true,
+  climatizador: "Automático",
+  "direccion-asistida": true,
+  "control-crucero": true,
+  "levantavidrios-electricos": true,
+  "cierre-centralizado": true,
+
+  "tipo-iluminacion": "LED",
+  "faros-antiniebla": true,
+  "espejos-electricos": true,
+  "llantas-aleacion": true,
+  "tamano-llantas": 17,
+
+  tapizado: "Cuero",
+  "volante-multifuncion": true,
+  "asientos-traseros-abatibles": true,
+};
+
+const vehicleSeeds: VehicleSeed[] = [
   {
     id: 1,
     brand: "Toyota",
@@ -22,7 +126,6 @@ export const vehicles: Vehicle[] = [
     price: 28500000,
     category: "Sedán",
     image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1000&q=85",
-    featured: true,
   },
   {
     id: 2,
@@ -190,6 +293,60 @@ export const vehicles: Vehicle[] = [
     image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=85",
   },
 ];
+
+const defaultCommercialInfo: Vehicle["commercialInfo"] = {
+  acceptsTradeIn: false,
+  priceNegotiable: false,
+  financingAvailable: false,
+  immediateDelivery: false,
+  acceptsUsedVehicle: false,
+  warrantyAvailable: false,
+  documentationUpToDate: false,
+  transferIncluded: false,
+  commercialNotes: null,
+};
+
+export const vehicles: Vehicle[] = vehicleSeeds.map((vehicle) => {
+  const currentDemoFeatures =
+    vehicle.id === 1 ? demoFeatures : {};
+
+  const completeVehicle: Vehicle = {
+    ...vehicle,
+
+    slug: getVehicleSlug({
+      ...vehicle,
+      slug: "",
+      description: "",
+      currency: "ARS",
+      images: [],
+      featured: false,
+      status: "available",
+      publishedAt: "2026-12-30",
+      features: [],
+      commercialInfo: defaultCommercialInfo,
+    }),
+
+    description: `${vehicle.brand} ${vehicle.model} ${vehicle.version}. Vehículo de demostración para el comparador.`,
+
+    currency: "ARS",
+
+    images: [vehicle.image],
+
+    featured: vehicle.id === 1,
+
+    status: "available",
+
+    publishedAt: "2026-12-30",
+
+    features: createVehicleFeatures(currentDemoFeatures),
+
+    commercialInfo: { ...defaultCommercialInfo },
+
+    demoFeatures: currentDemoFeatures,
+  };
+
+  return completeVehicle;
+});
 
 export function getVehicleSlug(vehicle: Vehicle) {
   const name = `${vehicle.brand}-${vehicle.model}-${vehicle.version}-${vehicle.year}`

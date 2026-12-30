@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const navigation = [
   { label: "Inicio", href: "#inicio" },
   { label: "Vehículos", href: "#vehiculos" },
+  { label: "Versus", href: "/versus" },
   { label: "Nosotros", href: "#nosotros" },
   { label: "Contacto", href: "#contacto" },
 ];
