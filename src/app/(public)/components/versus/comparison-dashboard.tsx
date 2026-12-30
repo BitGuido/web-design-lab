@@ -6,14 +6,34 @@ import {
   formatVehicleMileage,
   formatVehiclePrice,
 } from "../catalog/vehicles-data";
+import { getFeatureDisplayValue } from "../catalog/vehicle-features";
 import ComparisonVisuals from "./comparison-visuals";
 
 type ComparisonRow = {
+  key: string;
   group: string;
+  groupPosition: number;
   label: string;
   values: string[];
   winnerIndex?: number;
 };
+
+const NOT_INFORMED = "No informado";
+
+function getFeatureValue(
+  vehicle: Vehicle,
+  featureSlug: string,
+): string {
+  const feature = vehicle.features.find(
+    (item) => item.slug === featureSlug,
+  );
+
+  if (!feature) return NOT_INFORMED;
+
+  const value = getFeatureDisplayValue(feature);
+
+  return value || NOT_INFORMED;
+}
 
 function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
   const prices = vehicles.map((vehicle) => vehicle.price);
@@ -24,59 +44,127 @@ function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
   const newestYear = Math.max(...years);
   const lowestMileage = Math.min(...mileages);
 
-  return [
+  const basicRows: ComparisonRow[] = [
     {
+      key: "brand",
       group: "Información general",
+      groupPosition: -3,
       label: "Marca",
-      values: vehicles.map((v) => v.brand),
+      values: vehicles.map((vehicle) => vehicle.brand),
     },
     {
+      key: "model",
       group: "Información general",
+      groupPosition: -3,
       label: "Modelo",
-      values: vehicles.map((v) => v.model),
+      values: vehicles.map((vehicle) => vehicle.model),
     },
     {
+      key: "version",
       group: "Información general",
+      groupPosition: -3,
       label: "Versión",
-      values: vehicles.map((v) => v.version || "No informado"),
+      values: vehicles.map(
+        (vehicle) => vehicle.version || NOT_INFORMED,
+      ),
     },
     {
+      key: "category",
       group: "Información general",
+      groupPosition: -3,
       label: "Categoría",
-      values: vehicles.map((v) => v.category),
+      values: vehicles.map(
+        (vehicle) => vehicle.category || NOT_INFORMED,
+      ),
     },
     {
+      key: "year",
       group: "Información general",
+      groupPosition: -3,
       label: "Año",
-      values: vehicles.map((v) => String(v.year)),
+      values: vehicles.map((vehicle) => String(vehicle.year)),
       winnerIndex: years.indexOf(newestYear),
     },
     {
+      key: "price",
       group: "Información económica",
+      groupPosition: -2,
       label: "Precio",
-      values: vehicles.map((v) => formatVehiclePrice(v.price)),
+      values: vehicles.map((vehicle) =>
+        formatVehiclePrice(vehicle.price),
+      ),
       winnerIndex: prices.indexOf(lowestPrice),
     },
     {
+      key: "mileage",
       group: "Uso y recorrido",
+      groupPosition: -1,
       label: "Kilometraje",
       values: vehicles.map(
-        (v) => `${formatVehicleMileage(v.mileage)} km`,
+        (vehicle) =>
+          `${formatVehicleMileage(vehicle.mileage)} km`,
       ),
       winnerIndex: mileages.indexOf(lowestMileage),
     },
   ];
+
+  // Reunimos todas las características presentes en los vehículos.
+  // Así, una característica informada en uno también aparece en los demás.
+  const featureMap = new Map<
+    string,
+    {
+      slug: string;
+      name: string;
+      group: string;
+      groupPosition: number;
+    }
+  >();
+
+  for (const vehicle of vehicles) {
+    for (const feature of vehicle.features) {
+      if (!featureMap.has(feature.slug)) {
+        featureMap.set(feature.slug, {
+          slug: feature.slug,
+          name: feature.name,
+          group: feature.group.name,
+          groupPosition: feature.group.position,
+        });
+      }
+    }
+  }
+
+  const featureRows: ComparisonRow[] = Array.from(
+    featureMap.values(),
+  ).map((definition) => ({
+    key: `feature-${definition.slug}`,
+    group: definition.group,
+    groupPosition: definition.groupPosition,
+    label: definition.name,
+    values: vehicles.map((vehicle) =>
+      getFeatureValue(vehicle, definition.slug),
+    ),
+  }));
+
+  return [...basicRows, ...featureRows].sort(
+    (a, b) =>
+      a.groupPosition - b.groupPosition ||
+      a.label.localeCompare(b.label, "es"),
+  );
 }
 
-function DifferenceSummary({ vehicles }: { vehicles: Vehicle[] }) {
-  const minPrice = Math.min(...vehicles.map((v) => v.price));
-  const maxPrice = Math.max(...vehicles.map((v) => v.price));
-  const minMileage = Math.min(...vehicles.map((v) => v.mileage));
-  const maxMileage = Math.max(...vehicles.map((v) => v.mileage));
-  const newestYear = Math.max(...vehicles.map((v) => v.year));
+function DifferenceSummary({
+  vehicles,
+}: {
+  vehicles: Vehicle[];
+}) {
+  const prices = vehicles.map((vehicle) => vehicle.price);
+  const mileages = vehicles.map((vehicle) => vehicle.mileage);
+  const years = vehicles.map((vehicle) => vehicle.year);
 
-  const priceDifference = maxPrice - minPrice;
-  const mileageDifference = maxMileage - minMileage;
+  const priceDifference = Math.max(...prices) - Math.min(...prices);
+  const mileageDifference =
+    Math.max(...mileages) - Math.min(...mileages);
+  const newestYear = Math.max(...years);
 
   return (
     <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -97,7 +185,7 @@ function DifferenceSummary({ vehicles }: { vehicles: Vehicle[] }) {
           DIFERENCIA DE RECORRIDO
         </p>
         <p className="mb-0 mt-3 text-[23px] font-semibold tracking-[-.06em] text-[#20221e]">
-          {new Intl.NumberFormat("es-AR").format(mileageDifference)} km
+          {formatVehicleMileage(mileageDifference)} km
         </p>
         <p className="mb-0 mt-2 text-[9px] text-[#77796f]">
           Diferencia entre kilometrajes.
@@ -138,30 +226,55 @@ export default function ComparisonDashboard({
 }) {
   const [onlyDifferences, setOnlyDifferences] = useState(false);
 
-  const rows = useMemo(() => buildRows(vehicles), [vehicles]);
+  const rows = useMemo(
+    () => buildRows(vehicles),
+    [vehicles],
+  );
 
-  const differentRows = rows.filter(
-    (row) => new Set(row.values).size > 1,
+  const differentRows = useMemo(
+    () =>
+      rows.filter(
+        (row) => new Set(row.values).size > 1,
+      ),
+    [rows],
   );
 
   const visibleRows = onlyDifferences ? differentRows : rows;
 
+  const groupedRows = useMemo(() => {
+    const groups = new Map<string, ComparisonRow[]>();
+
+    for (const row of visibleRows) {
+      const current = groups.get(row.group) ?? [];
+      current.push(row);
+      groups.set(row.group, current);
+    }
+
+    return Array.from(groups.entries());
+  }, [visibleRows]);
+
+  if (vehicles.length < 2) return null;
+
+  const priceDifference =
+    Math.max(...vehicles.map((vehicle) => vehicle.price)) -
+    Math.min(...vehicles.map((vehicle) => vehicle.price));
+
+  const mileageDifference =
+    Math.max(...vehicles.map((vehicle) => vehicle.mileage)) -
+    Math.min(...vehicles.map((vehicle) => vehicle.mileage));
+
   const differences = [
     {
       label: "Precio",
-      value: formatVehiclePrice(
-        Math.max(...vehicles.map((v) => v.price)) -
-          Math.min(...vehicles.map((v) => v.price)),
-      ),
-      description: "Diferencia entre el precio más alto y el más bajo.",
+      value: formatVehiclePrice(priceDifference),
+      description:
+        "Diferencia entre el precio más alto y el más bajo.",
     },
     {
       label: "Kilometraje",
-      value: `${new Intl.NumberFormat("es-AR").format(
-        Math.max(...vehicles.map((v) => v.mileage)) -
-          Math.min(...vehicles.map((v) => v.mileage)),
-      )} km`,
-      description: "Diferencia entre el mayor y el menor recorrido.",
+      value: `${formatVehicleMileage(mileageDifference)} km`,
+      description:
+        "Diferencia entre el mayor y el menor recorrido.",
     },
   ];
 
@@ -182,7 +295,9 @@ export default function ComparisonDashboard({
 
         <button
           type="button"
-          onClick={() => setOnlyDifferences((current) => !current)}
+          onClick={() =>
+            setOnlyDifferences((current) => !current)
+          }
           aria-pressed={onlyDifferences}
           className={`border px-4 py-3 text-[10px] font-semibold transition ${
             onlyDifferences
@@ -210,6 +325,7 @@ export default function ComparisonDashboard({
               Ficha comparativa
             </h3>
           </div>
+
           <span className="text-[9px] text-[#85877e]">
             {visibleRows.length} características visibles
           </span>
@@ -222,6 +338,7 @@ export default function ComparisonDashboard({
                 <th className="w-[175px] px-4 py-4 text-[9px] font-bold tracking-[.12em] text-[#77796f]">
                   CARACTERÍSTICA
                 </th>
+
                 {vehicles.map((vehicle) => (
                   <th
                     key={vehicle.id}
@@ -233,60 +350,75 @@ export default function ComparisonDashboard({
               </tr>
             </thead>
 
-            <tbody>
-              {visibleRows.map((row, index) => {
-                const isDifferent = new Set(row.values).size > 1;
-
-                return (
-                  <tr
-                    key={`${row.group}-${row.label}`}
-                    className={`border-t border-[#151613]/[.08] ${
-                      index % 2 === 0 ? "bg-white" : "bg-[#f8f7f3]"
-                    }`}
+            {groupedRows.map(([group, groupRows]) => (
+              <tbody key={group}>
+                <tr className="border-t border-[#151613]/10 bg-[#f0efe9]">
+                  <th
+                    colSpan={vehicles.length + 1}
+                    className="px-4 py-3 text-left text-[9px] font-bold tracking-[.13em] text-[#55574f]"
                   >
-                    <th
-                      scope="row"
-                      className="px-4 py-4 text-[10px] font-medium text-[#77796f]"
+                    {group.toUpperCase()}
+                  </th>
+                </tr>
+
+                {groupRows.map((row, index) => {
+                  const isDifferent =
+                    new Set(row.values).size > 1;
+
+                  return (
+                    <tr
+                      key={row.key}
+                      className={`border-t border-[#151613]/[.08] ${
+                        index % 2 === 0
+                          ? "bg-white"
+                          : "bg-[#f8f7f3]"
+                      }`}
                     >
-                      {row.label}
-                      {row.group && (
-                        <span className="mt-1 block text-[8px] font-normal text-[#a0a197]">
-                          {row.group}
-                        </span>
-                      )}
-                    </th>
+                      <th
+                        scope="row"
+                        className="px-4 py-4 text-[10px] font-medium text-[#77796f]"
+                      >
+                        {row.label}
+                      </th>
 
-                    {row.values.map((value, valueIndex) => {
-                      const isWinner =
-                        row.winnerIndex === valueIndex && isDifferent;
+                      {row.values.map((value, valueIndex) => {
+                        const isWinner =
+                          row.winnerIndex === valueIndex &&
+                          isDifferent;
 
-                      return (
-                        <td
-                          key={`${row.label}-${valueIndex}`}
-                          className={`px-4 py-4 text-[11px] ${
-                            isWinner
-                              ? "font-bold text-[#526c5c]"
-                              : "font-medium text-[#20221e]"
-                          }`}
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            {value}
-                            {isWinner && (
-                              <span
-                                className="text-[9px]"
-                                title="Valor destacado en esta característica"
-                              >
-                                ↑
-                              </span>
-                            )}
-                          </span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
+                        const isMissing = value === NOT_INFORMED;
+
+                        return (
+                          <td
+                            key={`${row.key}-${valueIndex}`}
+                            className={`px-4 py-4 text-[11px] ${
+                              isWinner
+                                ? "font-bold text-[#526c5c]"
+                                : isMissing
+                                  ? "font-normal italic text-[#a0a197]"
+                                  : "font-medium text-[#20221e]"
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              {value}
+
+                              {isWinner && (
+                                <span
+                                  className="text-[9px]"
+                                  title="Valor destacado en esta característica"
+                                >
+                                  ↑
+                                </span>
+                              )}
+                            </span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            ))}
           </table>
         </div>
 
@@ -319,6 +451,7 @@ export default function ComparisonDashboard({
                   {item.description}
                 </p>
               </div>
+
               <strong className="shrink-0 text-[14px] text-[#20221e]">
                 {item.value}
               </strong>
@@ -329,9 +462,9 @@ export default function ComparisonDashboard({
 
       <p className="mb-0 mt-8 border-l-2 border-[#f5c400] bg-[#e8e7e1]/60 px-4 py-4 text-[10px] leading-[1.8] text-[#77796f]">
         La comparación se realiza sobre la información disponible de cada
-        vehículo. Los datos que no estén informados no se consideran ventajas
-        ni desventajas. Los indicadores visuales no reemplazan la revisión
-        técnica ni la consulta de las condiciones particulares.
+        vehículo. Los datos que no estén informados no se consideran
+        ventajas ni desventajas. Los indicadores visuales no reemplazan
+        la revisión técnica ni la consulta de las condiciones particulares.
       </p>
     </section>
   );

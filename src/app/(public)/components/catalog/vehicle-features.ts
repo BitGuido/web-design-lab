@@ -468,17 +468,24 @@ export type VehicleFeatureInput =
   | null
   | undefined;
 
+
 export function createVehicleFeatures(
   values: Record<string, VehicleFeatureInput>,
 ): VehicleFeature[] {
-  return vehicleFeatureDefinitions.flatMap((definition) => {
+  const result: VehicleFeature[] = [];
+
+  for (const definition of vehicleFeatureDefinitions) {
     const rawValue = values[definition.slug];
 
-    if (rawValue === null || rawValue === undefined || rawValue === "") {
-      return [];
+    if (
+      rawValue === null ||
+      rawValue === undefined ||
+      rawValue === ""
+    ) {
+      continue;
     }
 
-    const base = {
+    const base: VehicleFeature = {
       id: `demo-${definition.slug}`,
       definitionId: definition.slug,
       name: definition.name,
@@ -492,51 +499,90 @@ export function createVehicleFeatures(
       booleanValue: null,
       selectedOption: null,
       selectedOptions: [],
-    } satisfies VehicleFeature;
+    };
 
     switch (definition.dataType) {
-      case "TEXT":
-        if (typeof rawValue !== "string") return [];
-        return [{ ...base, textValue: rawValue }];
+      case "TEXT": {
+        if (typeof rawValue !== "string") break;
 
-      case "NUMBER":
-        if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
-          return [];
+        result.push({
+          ...base,
+          textValue: rawValue,
+        });
+
+        break;
+      }
+
+      case "NUMBER": {
+        if (
+          typeof rawValue !== "number" ||
+          !Number.isFinite(rawValue)
+        ) {
+          break;
         }
-        return [{ ...base, numberValue: rawValue }];
 
-      case "DECIMAL":
-        if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
-          return [];
+        result.push({
+          ...base,
+          numberValue: rawValue,
+        });
+
+        break;
+      }
+
+      case "DECIMAL": {
+        if (
+          typeof rawValue !== "number" ||
+          !Number.isFinite(rawValue)
+        ) {
+          break;
         }
-        return [{ ...base, decimalValue: rawValue }];
 
-      case "BOOLEAN":
-        if (typeof rawValue !== "boolean") return [];
-        return [{ ...base, booleanValue: rawValue }];
+        result.push({
+          ...base,
+          decimalValue: rawValue,
+        });
+
+        break;
+      }
+
+      case "BOOLEAN": {
+        if (typeof rawValue !== "boolean") break;
+
+        result.push({
+          ...base,
+          booleanValue: rawValue,
+        });
+
+        break;
+      }
 
       case "SELECT": {
         if (
           typeof rawValue !== "string" ||
           !definition.options?.includes(rawValue)
         ) {
-          return [];
+          break;
         }
 
-        return [
-          {
-            ...base,
-            selectedOption: {
-              id: `${definition.slug}-${rawValue}`,
-              label: rawValue,
-              value: rawValue,
-            },
+        result.push({
+          ...base,
+          selectedOption: {
+            id: `${definition.slug}-${rawValue}`,
+            label: rawValue,
+            value: rawValue,
           },
-        ];
+        });
+
+        break;
       }
 
       case "MULTI_SELECT": {
-        if (!Array.isArray(rawValue) || !definition.options) return [];
+        if (
+          !Array.isArray(rawValue) ||
+          !definition.options
+        ) {
+          break;
+        }
 
         const validValues = rawValue.filter(
           (value): value is string =>
@@ -544,20 +590,25 @@ export function createVehicleFeatures(
             definition.options!.includes(value),
         );
 
-        return [
-          {
-            ...base,
-            selectedOptions: validValues.map((value) => ({
-              id: `${definition.slug}-${value}`,
-              label: value,
-              value,
-            })),
-          },
-        ];
+        if (validValues.length === 0) break;
+
+        result.push({
+          ...base,
+          selectedOptions: validValues.map((value) => ({
+            id: `${definition.slug}-${value}`,
+            label: value,
+            value,
+          })),
+        });
+
+        break;
       }
     }
-  });
+  }
+
+  return result;
 }
+
 
 export function getFeatureDisplayValue(feature: VehicleFeature): string {
   let value = "";
