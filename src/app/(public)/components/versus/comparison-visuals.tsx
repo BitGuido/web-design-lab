@@ -8,25 +8,12 @@ type Metric = {
   label: string;
   unit: string;
   lowerIsBetter?: boolean;
-  format?: (value: number) => string;
 };
 
 const METRICS: Metric[] = [
-  {
-    slug: "potencia",
-    label: "Potencia",
-    unit: "CV",
-  },
-  {
-    slug: "torque",
-    label: "Torque",
-    unit: "Nm",
-  },
-  {
-    slug: "cilindrada",
-    label: "Cilindrada",
-    unit: "cc",
-  },
+  { slug: "potencia", label: "Potencia", unit: "CV" },
+  { slug: "torque", label: "Torque", unit: "Nm" },
+  { slug: "cilindrada", label: "Cilindrada", unit: "cc" },
   {
     slug: "consumo-mixto",
     label: "Consumo mixto",
@@ -40,73 +27,136 @@ const METRICS: Metric[] = [
   },
 ];
 
-function getNumericFeature(
-  vehicle: Vehicle,
-  slug: string,
-): number | null {
-  const feature = vehicle.features.find(
-    (item) => item.slug === slug,
-  );
+function getNumericFeature(vehicle: Vehicle, slug: string): number | null {
+  const feature = vehicle.features.find((item) => item.slug === slug);
 
   if (!feature) return null;
 
-  if (feature.dataType === "NUMBER") {
-    return feature.numberValue;
-  }
-
-  if (feature.dataType === "DECIMAL") {
-    return feature.decimalValue;
-  }
+  if (feature.dataType === "NUMBER") return feature.numberValue;
+  if (feature.dataType === "DECIMAL") return feature.decimalValue;
 
   return null;
 }
 
-function getEquipmentCount(
-  vehicle: Vehicle,
-  groupSlug: string,
-): number {
-  return vehicle.features.filter((feature) => {
-    if (feature.group.slug !== groupSlug) return false;
-
-    if (feature.dataType === "BOOLEAN") {
-      return feature.booleanValue === true;
-    }
-
-    if (feature.dataType === "SELECT") {
-      return Boolean(feature.selectedOption);
-    }
-
-    if (feature.dataType === "MULTI_SELECT") {
-      return feature.selectedOptions.length > 0;
-    }
-
-    return false;
-  }).length;
+function formatNumber(value: number) {
+  return new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: 1,
+  }).format(value);
 }
 
-function MetricBars({
-  vehicles,
-  title,
-  description,
-  values,
-  format,
-  lowerIsBetter = false,
-}: {
-  vehicles: Vehicle[];
-  title: string;
-  description: string;
-  values: (number | null)[];
-  format: (value: number) => string;
-  lowerIsBetter?: boolean;
-}) {
-  const validValues = values.filter(
-    (value): value is number => value !== null,
+function VehicleLegend({ vehicles }: { vehicles: Vehicle[] }) {
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-3">
+      {vehicles.map((vehicle, index) => (
+        <span
+          key={vehicle.id}
+          className="flex items-center gap-2 text-[10px] text-[#55574f]"
+        >
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: COLORS[index % COLORS.length] }}
+          />
+          {vehicle.brand} {vehicle.model}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function QuickOverview({ vehicles }: { vehicles: Vehicle[] }) {
+  const prices = vehicles.map((vehicle) => vehicle.price);
+  const mileages = vehicles.map((vehicle) => vehicle.mileage);
+
+  const cheapest = vehicles.reduce((best, vehicle) =>
+    vehicle.price < best.price ? vehicle : best,
   );
 
-  if (validValues.length < 2) return null;
+  const lowestMileage = vehicles.reduce((best, vehicle) =>
+    vehicle.mileage < best.mileage ? vehicle : best,
+  );
 
-  const min = Math.min(...validValues);
-  const max = Math.max(...validValues);
+  const priceDifference = Math.max(...prices) - Math.min(...prices);
+  const mileageDifference = Math.max(...mileages) - Math.min(...mileages);
+
+  const items = [
+    {
+      label: "MENOR PRECIO",
+      value: formatVehiclePrice(cheapest.price),
+      vehicle: `${cheapest.brand} ${cheapest.model}`,
+      detail: "Menor valor publicado",
+      icon: "↓",
+    },
+    {
+      label: "MENOR KILOMETRAJE",
+      value: `${formatNumber(lowestMileage.mileage)} km`,
+      vehicle: `${lowestMileage.brand} ${lowestMileage.model}`,
+      detail: "Menor recorrido registrado",
+      icon: "↘",
+    },
+    {
+      label: "DIFERENCIA DE PRECIO",
+      value: formatVehiclePrice(priceDifference),
+      vehicle: "Entre los vehículos",
+      detail: "Distancia entre precio mínimo y máximo",
+      icon: "↔",
+    },
+    {
+      label: "DIFERENCIA DE RECORRIDO",
+      value: `${formatNumber(mileageDifference)} km`,
+      vehicle: "Entre los vehículos",
+      detail: "Distancia entre kilometrajes",
+      icon: "↔",
+    },
+  ];
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {items.map((item) => (
+        <article
+          key={item.label}
+          className="relative overflow-hidden border border-[#151613]/10 bg-[#fffefa] p-5"
+        >
+          <div className="flex items-center justify-between">
+            <p className="m-0 text-[9px] font-bold tracking-[.13em] text-[#85877e]">
+              {item.label}
+            </p>
+            <span className="text-[19px] text-[#b99b18]">{item.icon}</span>
+          </div>
+
+          <p className="mb-0 mt-5 break-words text-[clamp(19px,2vw,25px)] font-semibold tracking-[-.06em] text-[#20221e]">
+            {item.value}
+          </p>
+
+          <p className="mb-0 mt-2 text-[10px] font-semibold text-[#55574f]">
+            {item.vehicle}
+          </p>
+
+          <p className="mb-0 mt-1 text-[9px] leading-5 text-[#85877e]">
+            {item.detail}
+          </p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function MetricComparison({
+  vehicles,
+  metric,
+}: {
+  vehicles: Vehicle[];
+  metric: Metric;
+}) {
+  const values = vehicles.map((vehicle) =>
+    getNumericFeature(vehicle, metric.slug),
+  );
+
+  const valid = values.filter((value): value is number => value !== null);
+
+  if (valid.length < 2) return null;
+
+  const min = Math.min(...valid);
+  const max = Math.max(...valid);
   const range = max - min;
 
   return (
@@ -114,27 +164,28 @@ function MetricBars({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
-            {title}
+            {metric.label}
           </h3>
-          <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
-            {description}
+          <p className="mb-0 mt-1 text-[9px] text-[#85877e]">
+            Comparación de valores registrados
           </p>
         </div>
 
-        <span className="shrink-0 bg-[#f2f1ed] px-2 py-1 text-[8px] text-[#77796f]">
-          {validValues.length}/{vehicles.length}
+        <span className="bg-[#f0efe9] px-2 py-1 text-[9px] text-[#77796f]">
+          {valid.length} de {vehicles.length}
         </span>
       </div>
 
-      <div className="mt-7 flex flex-col gap-5">
+      <div className="mt-7 space-y-5">
         {vehicles.map((vehicle, index) => {
           const value = values[index];
-          const normalized =
+
+          const percentage =
             value === null
               ? 0
               : range === 0
                 ? 100
-                : lowerIsBetter
+                : metric.lowerIsBetter
                   ? ((max - value) / range) * 100
                   : ((value - min) / range) * 100;
 
@@ -145,17 +196,19 @@ function MetricBars({
                   {vehicle.brand} {vehicle.model}
                 </span>
 
-                <span className="shrink-0 text-[10px] font-bold text-[#20221e]">
-                  {value === null ? "Sin datos" : format(value)}
+                <span className="shrink-0 text-[11px] font-bold text-[#20221e]">
+                  {value === null
+                    ? "Sin datos"
+                    : `${formatNumber(value)} ${metric.unit}`}
                 </span>
               </div>
 
-              <div className="h-[9px] overflow-hidden bg-[#e9e8e2]">
+              <div className="h-3 overflow-hidden rounded-sm bg-[#e9e8e2]">
                 {value !== null && (
                   <div
-                    className="h-full transition-all duration-500"
+                    className="h-full rounded-sm transition-all duration-500"
                     style={{
-                      width: `${Math.max(normalized, 4)}%`,
+                      width: `${Math.max(percentage, 3)}%`,
                       backgroundColor: COLORS[index % COLORS.length],
                     }}
                   />
@@ -166,221 +219,301 @@ function MetricBars({
         })}
       </div>
 
-      <p className="mb-0 mt-5 border-t border-[#151613]/[.08] pt-3 text-[8px] leading-5 text-[#85877e]">
-        {lowerIsBetter
-          ? "Una barra mayor representa un valor más bajo."
-          : "Una barra mayor representa un valor más alto."}
-        {" "}La escala es relativa a los vehículos seleccionados.
+      <p className="mb-0 mt-5 border-t border-[#151613]/10 pt-3 text-[9px] leading-5 text-[#85877e]">
+        {metric.lowerIsBetter
+          ? "Una barra mayor indica un consumo menor."
+          : "Una barra mayor indica un valor superior."}{" "}
+        Escala relativa a los vehículos seleccionados.
       </p>
     </article>
   );
 }
 
-function PriceMileageChart({
-  vehicles,
-}: {
-  vehicles: Vehicle[];
-}) {
-  if (vehicles.length < 2) return null;
-
-  const minPrice = Math.min(...vehicles.map((v) => v.price));
-  const maxPrice = Math.max(...vehicles.map((v) => v.price));
-  const minMileage = Math.min(...vehicles.map((v) => v.mileage));
-  const maxMileage = Math.max(...vehicles.map((v) => v.mileage));
+function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
+  const minPrice = Math.min(...vehicles.map((vehicle) => vehicle.price));
+  const maxPrice = Math.max(...vehicles.map((vehicle) => vehicle.price));
+  const minMileage = Math.min(...vehicles.map((vehicle) => vehicle.mileage));
+  const maxMileage = Math.max(...vehicles.map((vehicle) => vehicle.mileage));
 
   const x = (value: number) =>
-    48 +
-    ((value - minMileage) /
-      Math.max(maxMileage - minMileage, 1)) *
-      270;
+    55 +
+    ((value - minMileage) / Math.max(maxMileage - minMileage, 1)) * 280;
 
   const y = (value: number) =>
-    180 -
-    ((value - minPrice) /
-      Math.max(maxPrice - minPrice, 1)) *
-      145;
+    190 -
+    ((value - minPrice) / Math.max(maxPrice - minPrice, 1)) * 145;
 
   return (
     <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
-      <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
-        Precio frente a kilometraje
-      </h3>
+      <div>
+        <p className="mb-2 text-[9px] font-bold tracking-[.13em] text-[#85877e]">
+          RELACIÓN ENTRE VARIABLES
+        </p>
 
-      <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
-        Cada punto representa un vehículo. Permite detectar diferencias
-        entre precio y recorrido.
-      </p>
+        <h3 className="m-0 text-[15px] font-semibold text-[#20221e]">
+          Precio y kilometraje
+        </h3>
 
-      <div className="mt-5 overflow-hidden">
+        <p className="mb-0 mt-2 max-w-[480px] text-[10px] leading-5 text-[#85877e]">
+          Observá cómo se distribuyen los vehículos según su precio y
+          recorrido. Cada punto representa una unidad.
+        </p>
+      </div>
+
+      <div className="mt-5">
         <svg
-          viewBox="0 0 350 225"
+          viewBox="0 0 390 245"
           className="w-full"
           role="img"
-          aria-label="Gráfico de precio y kilometraje"
+          aria-label="Gráfico de dispersión de precio y kilometraje"
         >
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
-            <line
-              key={fraction}
-              x1="48"
-              x2="318"
-              y1={180 - fraction * 145}
-              y2={180 - fraction * 145}
-              stroke="#e8e7e1"
-              strokeDasharray="3 4"
-            />
+            <g key={fraction}>
+              <line
+                x1="55"
+                x2="335"
+                y1={190 - fraction * 145}
+                y2={190 - fraction * 145}
+                stroke="#e8e7e1"
+                strokeDasharray="4 5"
+              />
+              <text
+                x="46"
+                y={194 - fraction * 145}
+                textAnchor="end"
+                fontSize="8"
+                fill="#85877e"
+              >
+                {formatNumber(minPrice + (maxPrice - minPrice) * fraction)}
+              </text>
+            </g>
           ))}
 
-          <line x1="48" y1="25" x2="48" y2="180" stroke="#c9c8c0" />
-          <line x1="48" y1="180" x2="318" y2="180" stroke="#c9c8c0" />
+          <line x1="55" y1="35" x2="55" y2="190" stroke="#c9c8c0" />
+          <line x1="55" y1="190" x2="335" y2="190" stroke="#c9c8c0" />
 
           {vehicles.map((vehicle, index) => (
             <g key={vehicle.id}>
               <circle
                 cx={x(vehicle.mileage)}
                 cy={y(vehicle.price)}
-                r="7"
+                r="8"
                 fill={COLORS[index % COLORS.length]}
                 stroke="#fffefa"
                 strokeWidth="2"
-              />
-
-              <text
-                x={x(vehicle.mileage)}
-                y={y(vehicle.price) - 12}
-                textAnchor="middle"
-                fontSize="9"
-                fill="#55574f"
               >
-                {vehicle.brand}
-              </text>
+                <title>
+                  {vehicle.brand} {vehicle.model}: {formatVehiclePrice(vehicle.price)} ·{" "}
+                  {formatNumber(vehicle.mileage)} km
+                </title>
+              </circle>
             </g>
           ))}
 
-          <text x="180" y="213" textAnchor="middle" fontSize="10" fill="#77796f">
-            Kilometraje →
+          <text x="55" y="207" fontSize="8" fill="#85877e">
+            {formatNumber(minMileage)}
           </text>
 
           <text
-            x="12"
-            y="105"
-            transform="rotate(-90 12 105)"
+            x="335"
+            y="207"
+            textAnchor="end"
+            fontSize="8"
+            fill="#85877e"
+          >
+            {formatNumber(maxMileage)}
+          </text>
+
+          <text
+            x="195"
+            y="231"
             textAnchor="middle"
             fontSize="10"
             fill="#77796f"
           >
-            Precio →
+            Kilometraje (km) →
+          </text>
+
+          <text
+            x="12"
+            y="112"
+            transform="rotate(-90 12 112)"
+            textAnchor="middle"
+            fontSize="9"
+            fill="#77796f"
+          >
+            Precio (ARS)
           </text>
         </svg>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-        {vehicles.map((vehicle, index) => (
-          <span
-            key={vehicle.id}
-            className="flex items-center gap-2 text-[9px] text-[#55574f]"
-          >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{
-                backgroundColor: COLORS[index % COLORS.length],
-              }}
-            />
-            {vehicle.brand} {vehicle.model}
-          </span>
-        ))}
-      </div>
+      <VehicleLegend vehicles={vehicles} />
+
+      <p className="mb-0 mt-4 border-t border-[#151613]/10 pt-3 text-[9px] leading-5 text-[#85877e]">
+        El gráfico muestra una relación entre dos datos, no determina por sí
+        solo cuál vehículo es mejor.
+      </p>
     </article>
   );
 }
 
-function EquipmentComparison({
-  vehicles,
-}: {
-  vehicles: Vehicle[];
-}) {
+function DataAvailability({ vehicles }: { vehicles: Vehicle[] }) {
+  const total = vehicles.reduce(
+    (sum, vehicle) => sum + vehicle.features.length,
+    0,
+  );
+
+  return (
+    <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
+      <p className="mb-2 text-[9px] font-bold tracking-[.13em] text-[#85877e]">
+        TRANSPARENCIA DE DATOS
+      </p>
+
+      <h3 className="m-0 text-[15px] font-semibold text-[#20221e]">
+        Información técnica disponible
+      </h3>
+
+      <p className="mb-0 mt-2 text-[10px] leading-5 text-[#85877e]">
+        Revisá cuántas características técnicas tiene cargadas cada vehículo.
+        Una cantidad menor no significa que tenga menos equipamiento.
+      </p>
+
+      <div className="mt-6 space-y-5">
+        {vehicles.map((vehicle, index) => {
+          const count = vehicle.features.length;
+          const percentage = total > 0 ? (count / Math.max(...vehicles.map((item) => item.features.length), 1)) * 100 : 0;
+
+          return (
+            <div key={vehicle.id}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="truncate text-[10px] font-semibold text-[#55574f]">
+                  {vehicle.brand} {vehicle.model}
+                </span>
+
+                <span className="shrink-0 text-[10px] font-bold text-[#20221e]">
+                  {count} características
+                </span>
+              </div>
+
+              <div className="h-2 overflow-hidden bg-[#e9e8e2]">
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${percentage}%`,
+                    backgroundColor: COLORS[index % COLORS.length],
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mb-0 mt-5 border-t border-[#151613]/10 pt-3 text-[9px] leading-5 text-[#85877e]">
+        Se contabilizan únicamente características registradas. No se
+        interpreta la falta de información como ausencia de equipamiento.
+      </p>
+    </article>
+  );
+}
+
+function EquipmentComparison({ vehicles }: { vehicles: Vehicle[] }) {
   const groups = [
-    {
-      slug: "seguridad",
-      label: "Seguridad",
-    },
-    {
-      slug: "confort",
-      label: "Confort",
-    },
-    {
-      slug: "entretenimiento",
-      label: "Tecnología",
-    },
-    {
-      slug: "exterior",
-      label: "Exterior",
-    },
-    {
-      slug: "interior",
-      label: "Interior",
-    },
+    { slug: "seguridad", label: "Seguridad" },
+    { slug: "confort", label: "Confort" },
+    { slug: "entretenimiento", label: "Tecnología" },
+    { slug: "exterior", label: "Exterior" },
+    { slug: "interior", label: "Interior" },
   ];
 
-  const availableGroups = groups.filter((group) =>
-    vehicles.some((vehicle) =>
-      vehicle.features.some(
-        (feature) => feature.group.slug === group.slug,
-      ),
-    ),
-  );
+  const availableGroups = groups.filter((group) => {
+    const vehiclesWithData = vehicles.filter((vehicle) =>
+      vehicle.features.some((feature) => feature.group.slug === group.slug),
+    );
+
+    return vehiclesWithData.length >= 2;
+  });
 
   if (availableGroups.length === 0) return null;
 
   return (
     <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
-      <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
-        Equipamiento disponible
-      </h3>
-
-      <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
-        Cantidad de características positivas informadas por categoría.
-        No representa una calificación de calidad.
+      <p className="mb-2 text-[9px] font-bold tracking-[.13em] text-[#85877e]">
+        EQUIPAMIENTO
       </p>
 
-      <div className="mt-6 space-y-6">
-        {availableGroups.map((group) => {
-          const values = vehicles.map((vehicle) =>
-            getEquipmentCount(vehicle, group.slug),
-          );
+      <h3 className="m-0 text-[15px] font-semibold text-[#20221e]">
+        Características por categoría
+      </h3>
 
-          const max = Math.max(...values, 1);
+      <p className="mb-0 mt-2 text-[10px] leading-5 text-[#85877e]">
+        Cantidad de características positivas registradas. No es una
+        puntuación de calidad ni de seguridad.
+      </p>
+
+      <div className="mt-6 space-y-7">
+        {availableGroups.map((group) => {
+          const counts = vehicles.map((vehicle) => {
+            const features = vehicle.features.filter(
+              (feature) => feature.group.slug === group.slug,
+            );
+
+            if (features.length === 0) return null;
+
+            return features.filter((feature) => {
+              if (feature.dataType === "BOOLEAN") {
+                return feature.booleanValue === true;
+              }
+
+              if (feature.dataType === "SELECT") {
+                return Boolean(feature.selectedOption);
+              }
+
+              if (feature.dataType === "MULTI_SELECT") {
+                return feature.selectedOptions.length > 0;
+              }
+
+              return false;
+            }).length;
+          });
+
+          const max = Math.max(...counts.filter((value): value is number => value !== null), 1);
 
           return (
             <div key={group.slug}>
-              <p className="mb-3 text-[10px] font-semibold text-[#55574f]">
+              <h4 className="mb-4 text-[11px] font-semibold text-[#55574f]">
                 {group.label}
-              </p>
+              </h4>
 
-              <div className="space-y-3">
-                {vehicles.map((vehicle, index) => (
-                  <div
-                    key={vehicle.id}
-                    className="flex items-center gap-3"
-                  >
-                    <span className="w-[105px] shrink-0 truncate text-[9px] text-[#77796f]">
-                      {vehicle.brand} {vehicle.model}
-                    </span>
+              <div className="space-y-4">
+                {vehicles.map((vehicle, index) => {
+                  const count = counts[index];
 
-                    <div className="h-[8px] flex-1 overflow-hidden bg-[#e9e8e2]">
-                      <div
-                        className="h-full"
-                        style={{
-                          width: `${(values[index] / max) * 100}%`,
-                          backgroundColor: COLORS[index % COLORS.length],
-                        }}
-                      />
+                  return (
+                    <div key={vehicle.id}>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <span className="truncate text-[9px] text-[#77796f]">
+                          {vehicle.brand} {vehicle.model}
+                        </span>
+                        <span className="text-[10px] font-bold text-[#20221e]">
+                          {count === null ? "Sin datos" : count}
+                        </span>
+                      </div>
+
+                      <div className="h-2 overflow-hidden bg-[#e9e8e2]">
+                        {count !== null && (
+                          <div
+                            className="h-full"
+                            style={{
+                              width: `${(count / max) * 100}%`,
+                              backgroundColor: COLORS[index % COLORS.length],
+                            }}
+                          />
+                        )}
+                      </div>
                     </div>
-
-                    <span className="w-5 text-right text-[9px] font-bold text-[#20221e]">
-                      {values[index]}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           );
@@ -399,71 +532,50 @@ export default function ComparisonVisuals({
 
   const availableMetrics = METRICS.filter((metric) =>
     vehicles.filter(
-      (vehicle) =>
-        getNumericFeature(vehicle, metric.slug) !== null,
+      (vehicle) => getNumericFeature(vehicle, metric.slug) !== null,
     ).length >= 2,
   );
 
   return (
     <section className="mt-10">
-      <div className="mb-5">
+      <div className="mb-6">
         <p className="mb-2 text-[9px] font-bold tracking-[.17em] text-[#85877e]">
           ANÁLISIS VISUAL
         </p>
 
-        <h2 className="m-0 text-[25px] font-semibold tracking-[-.055em] text-[#20221e]">
-          Comparación de características
+        <h2 className="m-0 text-[26px] font-semibold tracking-[-.055em] text-[#20221e]">
+          Entendé las diferencias de un vistazo
         </h2>
 
         <p className="mb-0 mt-2 max-w-[650px] text-[11px] leading-6 text-[#77796f]">
-          Gráficos construidos a partir de los datos técnicos disponibles.
-          Las características sin información suficiente no se muestran.
+          Datos económicos, recorrido y características técnicas en una
+          comparación visual. Los gráficos se adaptan a la información
+          realmente disponible.
         </p>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <MetricBars
-          vehicles={vehicles}
-          title="Precio"
-          description="Comparación económica de los vehículos."
-          values={vehicles.map((vehicle) => vehicle.price)}
-          format={formatVehiclePrice}
-          lowerIsBetter
-        />
+      <QuickOverview vehicles={vehicles} />
 
-        <MetricBars
-          vehicles={vehicles}
-          title="Kilometraje"
-          description="Recorrido registrado de cada vehículo."
-          values={vehicles.map((vehicle) => vehicle.mileage)}
-          format={(value) =>
-            `${new Intl.NumberFormat("es-AR").format(value)} km`
-          }
-          lowerIsBetter
-        />
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        <PriceMileageChart vehicles={vehicles} />
+        <DataAvailability vehicles={vehicles} />
 
         {availableMetrics.map((metric) => (
-          <MetricBars
+          <MetricComparison
             key={metric.slug}
             vehicles={vehicles}
-            title={metric.label}
-            description={`Comparación de ${metric.label.toLowerCase()}.`}
-            values={vehicles.map((vehicle) =>
-              getNumericFeature(vehicle, metric.slug),
-            )}
-            format={(value) => `${value} ${metric.unit}`}
-            lowerIsBetter={metric.lowerIsBetter}
+            metric={metric}
           />
         ))}
 
-        <PriceMileageChart vehicles={vehicles} />
         <EquipmentComparison vehicles={vehicles} />
       </div>
 
       <p className="mb-0 mt-5 border-l-2 border-[#f5c400] bg-[#e8e7e1]/60 px-4 py-4 text-[9px] leading-6 text-[#77796f]">
-        Los gráficos no asignan ventajas a datos desconocidos. La cantidad
-        de equipamiento informado no equivale a una evaluación de seguridad
-        ni de calidad.
+        Los gráficos comparan únicamente valores informados. Las barras
+        representan escalas relativas y no constituyen una calificación
+        general. Para evaluar un vehículo también deben considerarse su
+        estado, mantenimiento, versión y condiciones particulares.
       </p>
     </section>
   );
