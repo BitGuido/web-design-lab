@@ -1,49 +1,143 @@
 import type { Vehicle } from "../catalog/vehicles-data";
 import { formatVehiclePrice } from "../catalog/vehicles-data";
+import { getFeatureDisplayValue } from "../catalog/vehicle-features";
 
-const colors = ["#d1a900", "#647c70", "#85877e"];
+const COLORS = ["#d1a900", "#647c70", "#85877e"];
 
-function getRelativeValues(vehicles: Vehicle[], key: "year" | "price" | "mileage") {
-  const values = vehicles.map((vehicle) => vehicle[key]);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+type Metric = {
+  slug: string;
+  label: string;
+  unit: string;
+  lowerIsBetter?: boolean;
+  format?: (value: number) => string;
+};
 
-  return vehicles.map((vehicle) => {
-    if (max === min) return 75;
+const METRICS: Metric[] = [
+  {
+    slug: "potencia",
+    label: "Potencia",
+    unit: "CV",
+  },
+  {
+    slug: "torque",
+    label: "Torque",
+    unit: "Nm",
+  },
+  {
+    slug: "cilindrada",
+    label: "Cilindrada",
+    unit: "cc",
+  },
+  {
+    slug: "consumo-mixto",
+    label: "Consumo mixto",
+    unit: "L/100 km",
+    lowerIsBetter: true,
+  },
+  {
+    slug: "capacidad-tanque",
+    label: "Capacidad del tanque",
+    unit: "litros",
+  },
+];
 
-    const value = vehicle[key];
-    const normalized = (value - min) / (max - min);
+function getNumericFeature(
+  vehicle: Vehicle,
+  slug: string,
+): number | null {
+  const feature = vehicle.features.find(
+    (item) => item.slug === slug,
+  );
 
-    // Año: más alto es mejor. Precio y kilometraje: menor es mejor.
-    return key === "year"
-      ? 35 + normalized * 65
-      : 35 + (1 - normalized) * 65;
-  });
+  if (!feature) return null;
+
+  if (feature.dataType === "NUMBER") {
+    return feature.numberValue;
+  }
+
+  if (feature.dataType === "DECIMAL") {
+    return feature.decimalValue;
+  }
+
+  return null;
 }
 
-function BarComparison({
+function getEquipmentCount(
+  vehicle: Vehicle,
+  groupSlug: string,
+): number {
+  return vehicle.features.filter((feature) => {
+    if (feature.group.slug !== groupSlug) return false;
+
+    if (feature.dataType === "BOOLEAN") {
+      return feature.booleanValue === true;
+    }
+
+    if (feature.dataType === "SELECT") {
+      return Boolean(feature.selectedOption);
+    }
+
+    if (feature.dataType === "MULTI_SELECT") {
+      return feature.selectedOptions.length > 0;
+    }
+
+    return false;
+  }).length;
+}
+
+function MetricBars({
   vehicles,
-  metric,
   title,
+  description,
+  values,
   format,
+  lowerIsBetter = false,
 }: {
   vehicles: Vehicle[];
-  metric: "year" | "price" | "mileage";
   title: string;
+  description: string;
+  values: (number | null)[];
   format: (value: number) => string;
+  lowerIsBetter?: boolean;
 }) {
-  const max = Math.max(...vehicles.map((vehicle) => vehicle[metric]), 1);
+  const validValues = values.filter(
+    (value): value is number => value !== null,
+  );
+
+  if (validValues.length < 2) return null;
+
+  const min = Math.min(...validValues);
+  const max = Math.max(...validValues);
+  const range = max - min;
 
   return (
-    <div className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
-      <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
-        {title}
-      </h3>
+    <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
+            {title}
+          </h3>
+          <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
+            {description}
+          </p>
+        </div>
 
-      <div className="mt-6 flex flex-col gap-5">
+        <span className="shrink-0 bg-[#f2f1ed] px-2 py-1 text-[8px] text-[#77796f]">
+          {validValues.length}/{vehicles.length}
+        </span>
+      </div>
+
+      <div className="mt-7 flex flex-col gap-5">
         {vehicles.map((vehicle, index) => {
-          const value = vehicle[metric];
-          const width = Math.max((value / max) * 100, 3);
+          const value = values[index];
+          const normalized =
+            value === null
+              ? 0
+              : range === 0
+                ? 100
+                : lowerIsBetter
+                  ? ((max - value) / range) * 100
+                  : ((value - min) / range) * 100;
 
           return (
             <div key={vehicle.id}>
@@ -51,199 +145,109 @@ function BarComparison({
                 <span className="truncate text-[10px] font-semibold text-[#55574f]">
                   {vehicle.brand} {vehicle.model}
                 </span>
+
                 <span className="shrink-0 text-[10px] font-bold text-[#20221e]">
-                  {format(value)}
+                  {value === null ? "Sin datos" : format(value)}
                 </span>
               </div>
 
               <div className="h-[9px] overflow-hidden bg-[#e9e8e2]">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{
-                    width: `${width}%`,
-                    backgroundColor: colors[index],
-                  }}
-                />
+                {value !== null && (
+                  <div
+                    className="h-full transition-all duration-500"
+                    style={{
+                      width: `${Math.max(normalized, 4)}%`,
+                      backgroundColor: COLORS[index % COLORS.length],
+                    }}
+                  />
+                )}
               </div>
             </div>
           );
         })}
       </div>
-    </div>
-  );
-}
 
-function RadarComparison({ vehicles }: { vehicles: Vehicle[] }) {
-  const axes = [
-    { label: "Año", key: "year" as const, angle: -90 },
-    { label: "Precio", key: "price" as const, angle: 30 },
-    { label: "Kilometraje", key: "mileage" as const, angle: 150 },
-  ];
-
-  const indexes = {
-    year: getRelativeValues(vehicles, "year"),
-    price: getRelativeValues(vehicles, "price"),
-    mileage: getRelativeValues(vehicles, "mileage"),
-  };
-
-  const point = (angle: number, value: number) => {
-    const radians = (angle * Math.PI) / 180;
-    const radius = (value / 100) * 105;
-
-    return {
-      x: 130 + Math.cos(radians) * radius,
-      y: 130 + Math.sin(radians) * radius,
-    };
-  };
-
-  return (
-    <div className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
-      <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
-        Perfil relativo
-      </h3>
-      <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
-        Comparación visual normalizada. No es una calificación general del
-        vehículo.
+      <p className="mb-0 mt-5 border-t border-[#151613]/[.08] pt-3 text-[8px] leading-5 text-[#85877e]">
+        {lowerIsBetter
+          ? "Una barra mayor representa un valor más bajo."
+          : "Una barra mayor representa un valor más alto."}
+        {" "}La escala es relativa a los vehículos seleccionados.
       </p>
-
-      <div className="mt-4 flex flex-col items-center">
-        <svg
-          viewBox="0 0 260 260"
-          className="w-full max-w-[300px]"
-          role="img"
-          aria-label="Gráfico radar de comparación relativa de año, precio y kilometraje"
-        >
-          {[35, 65, 100].map((radius) => (
-            <polygon
-              key={radius}
-              points={axes
-                .map((axis) => {
-                  const p = point(axis.angle, radius);
-                  return `${p.x},${p.y}`;
-                })
-                .join(" ")}
-              fill="none"
-              stroke="#d8d7d0"
-              strokeWidth="1"
-            />
-          ))}
-
-          {axes.map((axis) => {
-            const end = point(axis.angle, 100);
-            return (
-              <line
-                key={axis.key}
-                x1="130"
-                y1="130"
-                x2={end.x}
-                y2={end.y}
-                stroke="#d8d7d0"
-              />
-            );
-          })}
-
-          {vehicles.map((vehicle, index) => {
-            const points = axes
-              .map((axis) => {
-                const p = point(axis.angle, indexes[axis.key][index]);
-                return `${p.x},${p.y}`;
-              })
-              .join(" ");
-
-            return (
-              <polygon
-                key={vehicle.id}
-                points={points}
-                fill={colors[index]}
-                fillOpacity="0.12"
-                stroke={colors[index]}
-                strokeWidth="2"
-              />
-            );
-          })}
-
-          <text x="130" y="13" textAnchor="middle" fontSize="10" fill="#55574f">
-            Año
-          </text>
-          <text x="242" y="202" textAnchor="end" fontSize="10" fill="#55574f">
-            Precio
-          </text>
-          <text x="18" y="202" textAnchor="start" fontSize="10" fill="#55574f">
-            Km
-          </text>
-        </svg>
-
-        <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2">
-          {vehicles.map((vehicle, index) => (
-            <span
-              key={vehicle.id}
-              className="flex items-center gap-2 text-[9px] text-[#55574f]"
-            >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: colors[index] }}
-              />
-              {vehicle.brand} {vehicle.model}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }
 
-function ScatterComparison({ vehicles }: { vehicles: Vehicle[] }) {
-  const maxMileage = Math.max(...vehicles.map((v) => v.mileage), 1);
-  const maxPrice = Math.max(...vehicles.map((v) => v.price), 1);
+function PriceMileageChart({
+  vehicles,
+}: {
+  vehicles: Vehicle[];
+}) {
+  if (vehicles.length < 2) return null;
+
+  const minPrice = Math.min(...vehicles.map((v) => v.price));
+  const maxPrice = Math.max(...vehicles.map((v) => v.price));
+  const minMileage = Math.min(...vehicles.map((v) => v.mileage));
+  const maxMileage = Math.max(...vehicles.map((v) => v.mileage));
+
+  const x = (value: number) =>
+    48 +
+    ((value - minMileage) /
+      Math.max(maxMileage - minMileage, 1)) *
+      270;
+
+  const y = (value: number) =>
+    180 -
+    ((value - minPrice) /
+      Math.max(maxPrice - minPrice, 1)) *
+      145;
 
   return (
-    <div className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
+    <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
       <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
         Precio frente a kilometraje
       </h3>
-      <p className="mb-0 mt-2 text-[9px] text-[#85877e]">
-        Cada punto representa uno de los vehículos seleccionados.
+
+      <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
+        Cada punto representa un vehículo. Permite detectar diferencias
+        entre precio y recorrido.
       </p>
 
-      <svg
-        viewBox="0 0 340 230"
-        className="mt-5 w-full"
-        role="img"
-        aria-label="Gráfico de dispersión de precio y kilometraje"
-      >
-        <line x1="42" y1="12" x2="42" y2="190" stroke="#c9c8c0" />
-        <line x1="42" y1="190" x2="324" y2="190" stroke="#c9c8c0" />
-
-        {[0.25, 0.5, 0.75, 1].map((fraction) => (
-          <g key={fraction}>
+      <div className="mt-5 overflow-hidden">
+        <svg
+          viewBox="0 0 350 225"
+          className="w-full"
+          role="img"
+          aria-label="Gráfico de precio y kilometraje"
+        >
+          {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
             <line
-              x1="42"
-              x2="324"
-              y1={190 - fraction * 170}
-              y2={190 - fraction * 170}
+              key={fraction}
+              x1="48"
+              x2="318"
+              y1={180 - fraction * 145}
+              y2={180 - fraction * 145}
               stroke="#e8e7e1"
               strokeDasharray="3 4"
             />
-          </g>
-        ))}
+          ))}
 
-        {vehicles.map((vehicle, index) => {
-          const x = 42 + (vehicle.mileage / maxMileage) * 270;
-          const y = 190 - (vehicle.price / maxPrice) * 165;
+          <line x1="48" y1="25" x2="48" y2="180" stroke="#c9c8c0" />
+          <line x1="48" y1="180" x2="318" y2="180" stroke="#c9c8c0" />
 
-          return (
+          {vehicles.map((vehicle, index) => (
             <g key={vehicle.id}>
               <circle
-                cx={x}
-                cy={y}
-                r="6"
-                fill={colors[index]}
+                cx={x(vehicle.mileage)}
+                cy={y(vehicle.price)}
+                r="7"
+                fill={COLORS[index % COLORS.length]}
                 stroke="#fffefa"
                 strokeWidth="2"
               />
+
               <text
-                x={x}
-                y={y - 12}
+                x={x(vehicle.mileage)}
+                y={y(vehicle.price) - 12}
                 textAnchor="middle"
                 fontSize="9"
                 fill="#55574f"
@@ -251,24 +255,139 @@ function ScatterComparison({ vehicles }: { vehicles: Vehicle[] }) {
                 {vehicle.brand}
               </text>
             </g>
+          ))}
+
+          <text x="180" y="213" textAnchor="middle" fontSize="10" fill="#77796f">
+            Kilometraje →
+          </text>
+
+          <text
+            x="12"
+            y="105"
+            transform="rotate(-90 12 105)"
+            textAnchor="middle"
+            fontSize="10"
+            fill="#77796f"
+          >
+            Precio →
+          </text>
+        </svg>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+        {vehicles.map((vehicle, index) => (
+          <span
+            key={vehicle.id}
+            className="flex items-center gap-2 text-[9px] text-[#55574f]"
+          >
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor: COLORS[index % COLORS.length],
+              }}
+            />
+            {vehicle.brand} {vehicle.model}
+          </span>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function EquipmentComparison({
+  vehicles,
+}: {
+  vehicles: Vehicle[];
+}) {
+  const groups = [
+    {
+      slug: "seguridad",
+      label: "Seguridad",
+    },
+    {
+      slug: "confort",
+      label: "Confort",
+    },
+    {
+      slug: "entretenimiento",
+      label: "Tecnología",
+    },
+    {
+      slug: "exterior",
+      label: "Exterior",
+    },
+    {
+      slug: "interior",
+      label: "Interior",
+    },
+  ];
+
+  const availableGroups = groups.filter((group) =>
+    vehicles.some((vehicle) =>
+      vehicle.features.some(
+        (feature) => feature.group.slug === group.slug,
+      ),
+    ),
+  );
+
+  if (availableGroups.length === 0) return null;
+
+  return (
+    <article className="border border-[#151613]/10 bg-[#fffefa] p-5 sm:p-6">
+      <h3 className="m-0 text-[13px] font-semibold text-[#20221e]">
+        Equipamiento disponible
+      </h3>
+
+      <p className="mb-0 mt-2 text-[9px] leading-5 text-[#85877e]">
+        Cantidad de características positivas informadas por categoría.
+        No representa una calificación de calidad.
+      </p>
+
+      <div className="mt-6 space-y-6">
+        {availableGroups.map((group) => {
+          const values = vehicles.map((vehicle) =>
+            getEquipmentCount(vehicle, group.slug),
+          );
+
+          const max = Math.max(...values, 1);
+
+          return (
+            <div key={group.slug}>
+              <p className="mb-3 text-[10px] font-semibold text-[#55574f]">
+                {group.label}
+              </p>
+
+              <div className="space-y-3">
+                {vehicles.map((vehicle, index) => (
+                  <div
+                    key={vehicle.id}
+                    className="flex items-center gap-3"
+                  >
+                    <span className="w-[105px] shrink-0 truncate text-[9px] text-[#77796f]">
+                      {vehicle.brand} {vehicle.model}
+                    </span>
+
+                    <div className="h-[8px] flex-1 overflow-hidden bg-[#e9e8e2]">
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${(values[index] / max) * 100}%`,
+                          backgroundColor: COLORS[index % COLORS.length],
+                        }}
+                      />
+                    </div>
+
+                    <span className="w-5 text-right text-[9px] font-bold text-[#20221e]">
+                      {values[index]}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           );
         })}
-
-        <text x="180" y="220" textAnchor="middle" fontSize="10" fill="#77796f">
-          Kilometraje →
-        </text>
-        <text
-          x="10"
-          y="105"
-          transform="rotate(-90 10 105)"
-          textAnchor="middle"
-          fontSize="10"
-          fill="#77796f"
-        >
-          Precio →
-        </text>
-      </svg>
-    </div>
+      </div>
+    </article>
   );
 }
 
@@ -279,42 +398,74 @@ export default function ComparisonVisuals({
 }) {
   if (vehicles.length < 2) return null;
 
+  const availableMetrics = METRICS.filter((metric) =>
+    vehicles.filter(
+      (vehicle) =>
+        getNumericFeature(vehicle, metric.slug) !== null,
+    ).length >= 2,
+  );
+
   return (
     <section className="mt-10">
       <div className="mb-5">
         <p className="mb-2 text-[9px] font-bold tracking-[.17em] text-[#85877e]">
           ANÁLISIS VISUAL
         </p>
+
         <h2 className="m-0 text-[25px] font-semibold tracking-[-.055em] text-[#20221e]">
-          Los datos, de un vistazo
+          Comparación de características
         </h2>
+
+        <p className="mb-0 mt-2 max-w-[650px] text-[11px] leading-6 text-[#77796f]">
+          Gráficos construidos a partir de los datos técnicos disponibles.
+          Las características sin información suficiente no se muestran.
+        </p>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <BarComparison
+      <div className="grid gap-3 lg:grid-cols-2">
+        <MetricBars
           vehicles={vehicles}
-          metric="price"
-          title="Comparación de precios"
-          format={(value) => formatVehiclePrice(value)}
+          title="Precio"
+          description="Comparación económica de los vehículos."
+          values={vehicles.map((vehicle) => vehicle.price)}
+          format={formatVehiclePrice}
+          lowerIsBetter
         />
-        <BarComparison
+
+        <MetricBars
           vehicles={vehicles}
-          metric="mileage"
-          title="Comparación de kilometraje"
-          format={(value) => `${new Intl.NumberFormat("es-AR").format(value)} km`}
+          title="Kilometraje"
+          description="Recorrido registrado de cada vehículo."
+          values={vehicles.map((vehicle) => vehicle.mileage)}
+          format={(value) =>
+            `${new Intl.NumberFormat("es-AR").format(value)} km`
+          }
+          lowerIsBetter
         />
-        <BarComparison
-          vehicles={vehicles}
-          metric="year"
-          title="Comparación de año"
-          format={(value) => String(value)}
-        />
+
+        {availableMetrics.map((metric) => (
+          <MetricBars
+            key={metric.slug}
+            vehicles={vehicles}
+            title={metric.label}
+            description={`Comparación de ${metric.label.toLowerCase()}.`}
+            values={vehicles.map((vehicle) =>
+              getNumericFeature(vehicle, metric.slug),
+            )}
+            format={(value) => `${value} ${metric.unit}`}
+            lowerIsBetter={metric.lowerIsBetter}
+          />
+        ))}
+
+        <PriceMileageChart vehicles={vehicles} />
+        <EquipmentComparison vehicles={vehicles} />
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <RadarComparison vehicles={vehicles} />
-        <ScatterComparison vehicles={vehicles} />
-      </div>
+      <p className="mb-0 mt-5 border-l-2 border-[#f5c400] bg-[#e8e7e1]/60 px-4 py-4 text-[9px] leading-6 text-[#77796f]">
+        Los gráficos no asignan ventajas a datos desconocidos. La cantidad
+        de equipamiento informado no equivale a una evaluación de seguridad
+        ni de calidad.
+      </p>
     </section>
   );
 }

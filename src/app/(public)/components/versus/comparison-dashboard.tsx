@@ -37,11 +37,9 @@ function getFeatureValue(
 
 function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
   const prices = vehicles.map((vehicle) => vehicle.price);
-  const years = vehicles.map((vehicle) => vehicle.year);
   const mileages = vehicles.map((vehicle) => vehicle.mileage);
 
   const lowestPrice = Math.min(...prices);
-  const newestYear = Math.max(...years);
   const lowestMileage = Math.min(...mileages);
 
   const basicRows: ComparisonRow[] = [
@@ -83,7 +81,6 @@ function buildRows(vehicles: Vehicle[]): ComparisonRow[] {
       groupPosition: -3,
       label: "Año",
       values: vehicles.map((vehicle) => String(vehicle.year)),
-      winnerIndex: years.indexOf(newestYear),
     },
     {
       key: "price",
