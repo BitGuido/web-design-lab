@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import Navbar from "../../components/layout/navbar";
 import Footer from "../../components/layout/footer";
-import VehicleDetail from "../../components/catalog/vehicle-detail";
+
+import VehicleDetail from "../../components/catalog/vehicle-detail/vehicle-detail";
 import { getVehicleBySlug } from "../../components/catalog/vehicles-data";
 
 type VehiclePageProps = {
