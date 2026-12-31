@@ -329,7 +329,10 @@ html[data-theme="dark"] [class~="text-[#92948a]"],
 html[data-theme="dark"] [class~="text-[#999a91]"],
 html[data-theme="dark"] [class~="text-[#a0a197]"],
 html[data-theme="dark"] [class~="text-[#a09f95]"],
-html[data-theme="dark"] [class~="text-[#b0afa6]"] {
+html[data-theme="dark"] [class~="text-[#b0afa6]"],
+html[data-theme="dark"] [class~="text-[#696b63]"],
+html[data-theme="dark"] [class~="text-[#55574f]"],
+html[data-theme="dark"] [class~="text-[#45473f]"] {
   color: var(--vc-text-muted);
 }
 

@@ -11,7 +11,7 @@ export default function VehicleContact({
   return (
     <>
       <section className="bg-[#151613] p-5 text-[#fffefa] sm:p-7">
-        <p className="m-0 text-[9px] font-bold tracking-[.16em] text-white/45">
+        <p className="m-0 text-[9px] font-bold tracking-[.16em] text-[#c6c6c0]">
           ¿TE INTERESA ESTE VEHÍCULO?
         </p>
 
@@ -19,7 +19,7 @@ export default function VehicleContact({
           Hablemos sobre este auto.
         </h2>
 
-        <p className="mb-0 mt-3 text-[11px] leading-[1.8] text-white/55">
+        <p className="mb-0 mt-3 text-[11px] leading-[1.8] text-[#c6c6c0]">
           Nuestro equipo puede brindarte más información y ayudarte con los
           próximos pasos.
         </p>
@@ -34,7 +34,7 @@ export default function VehicleContact({
           </span>
         </Link>
 
-        <p className="mb-0 mt-4 text-[9px] leading-[1.7] text-white/40">
+        <p className="mb-0 mt-4 text-[9px] leading-[1.7] text-[#bfc0b8]">
           Sin compromiso. Estamos para ayudarte.
         </p>
       </section>
