@@ -66,10 +66,10 @@ function getStatus(vehicle: Vehicle, slug: string): FeatureStatus {
 
 function Status({ item }: { item: FeatureStatus }) {
   const styles = {
-    yes: "bg-[#e6eee8] text-[#496b54]",
-    no: "bg-[#f1e8e5] text-[#9a6256]",
-    unknown: "bg-[#efeee9] text-[#929187]",
-    value: "bg-[#e9edf0] text-[#526b7b]",
+    yes: "vc-status-yes",
+    no: "vc-status-no",
+    unknown: "vc-status-unknown",
+    value: "vc-status-value",
   };
 
   const symbols = {

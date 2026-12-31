@@ -290,10 +290,6 @@ html:not([data-theme="dark"]) [class~="text-[#a28a19]"] {
   color: #80483d;
 }
 
-[class~="text-[#929187]"] {
-  color: #5e6057;
-}
-
 /* Adaptación de fondos neutros al tema oscuro */
 
 html[data-theme="dark"] [class*="bg-[#f2f1ed]"],
@@ -344,6 +340,20 @@ html[data-theme="dark"] [class~="text-[#8b8d80]"] {
 html[data-theme="dark"] [class~="text-[#9a8310]"],
 html[data-theme="dark"] [class~="text-[#9b8410]"],
 html[data-theme="dark"] [class~="text-[#a28a19]"] {
+  color: var(--vc-text-accent);
+}
+
+html:not([data-theme="dark"]) [class~="text-[#696b63]"],
+html:not([data-theme="dark"]) [class~="text-[#8b8d80]"] {
+  color: var(--vc-text-muted);
+}
+
+html:not([data-theme="dark"]) [class~="text-[#92938a]"],
+html:not([data-theme="dark"]) [class~="text-[#a2a398]"] {
+  color: var(--vc-text-subtle);
+}
+
+html:not([data-theme="dark"]) [class~="text-[#b99b18]"] {
   color: var(--vc-text-accent);
 }
 
@@ -398,4 +408,46 @@ html[data-theme="dark"] select {
 html[data-theme="dark"] option {
   background-color: var(--vc-surface);
   color: var(--vc-text);
+}
+
+/* Estados de la matriz comparativa */
+
+.vc-status-yes {
+  background-color: #e6eee8;
+  color: #315b3d;
+}
+
+.vc-status-no {
+  background-color: #f1e8e5;
+  color: #80483d;
+}
+
+.vc-status-unknown {
+  background-color: #efeee9;
+  color: #5e6057;
+}
+
+.vc-status-value {
+  background-color: #e9edf0;
+  color: #405969;
+}
+
+html[data-theme="dark"] .vc-status-yes {
+  background-color: #1d3325;
+  color: #a8d5b5;
+}
+
+html[data-theme="dark"] .vc-status-no {
+  background-color: #3b2724;
+  color: #e2aaa0;
+}
+
+html[data-theme="dark"] .vc-status-unknown {
+  background-color: #292a25;
+  color: #c6c6c0;
+}
+
+html[data-theme="dark"] .vc-status-value {
+  background-color: #24313a;
+  color: #b8d5e6;
 }

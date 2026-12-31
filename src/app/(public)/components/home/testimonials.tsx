@@ -93,7 +93,11 @@ export default function Testimonials() {
                 aria-hidden={index !== activeIndex}
               />
             ))}
-            <div className="absolute inset-x-[22px] bottom-5 z-[1] flex justify-between text-[8px] font-bold tracking-[.16em] text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">
+            <div
+              className="absolute inset-x-0 bottom-0 z-[1] h-20 bg-gradient-to-t from-black/70 to-transparent"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-x-[22px] bottom-5 z-[2] flex justify-between text-[8px] font-bold tracking-[.16em] text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">
               <span>VIRTUAL CARS</span><span>{active.id} / 0{testimonials.length}</span>
             </div>
           </div>

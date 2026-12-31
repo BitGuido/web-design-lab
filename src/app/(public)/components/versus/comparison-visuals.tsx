@@ -278,7 +278,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
                 x2="335"
                 y1={190 - fraction * 145}
                 y2={190 - fraction * 145}
-                stroke="#e8e7e1"
+                stroke="var(--vc-chart-grid)"
                 strokeDasharray="4 5"
               />
               <text
@@ -286,15 +286,15 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
                 y={194 - fraction * 145}
                 textAnchor="end"
                 fontSize="8"
-                fill="#85877e"
+                fill="var(--vc-chart-axis)"
               >
                 {formatNumber(minPrice + (maxPrice - minPrice) * fraction)}
               </text>
             </g>
           ))}
 
-          <line x1="55" y1="35" x2="55" y2="190" stroke="#c9c8c0" />
-          <line x1="55" y1="190" x2="335" y2="190" stroke="#c9c8c0" />
+          <line x1="55" y1="35" x2="55" y2="190" stroke="var(--vc-chart-axis)" />
+          <line x1="55" y1="190" x2="335" y2="190" stroke="var(--vc-chart-axis)" />
 
           {vehicles.map((vehicle, index) => (
             <g key={vehicle.id}>
@@ -303,7 +303,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
                 cy={y(vehicle.price)}
                 r="8"
                 fill={COLORS[index % COLORS.length]}
-                stroke="#fffefa"
+                stroke="var(--vc-chart-point)"
                 strokeWidth="2"
               >
                 <title>
@@ -314,7 +314,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
             </g>
           ))}
 
-          <text x="55" y="207" fontSize="8" fill="#85877e">
+          <text x="55" y="207" fontSize="8" fill="var(--vc-chart-axis)">
             {formatNumber(minMileage)}
           </text>
 
@@ -323,7 +323,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
             y="207"
             textAnchor="end"
             fontSize="8"
-            fill="#85877e"
+            fill="var(--vc-chart-axis)"
           >
             {formatNumber(maxMileage)}
           </text>
@@ -333,7 +333,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
             y="231"
             textAnchor="middle"
             fontSize="10"
-            fill="#77796f"
+            fill="var(--vc-chart-axis)"
           >
             Kilometraje (km) →
           </text>
@@ -344,7 +344,7 @@ function PriceMileageChart({ vehicles }: { vehicles: Vehicle[] }) {
             transform="rotate(-90 12 112)"
             textAnchor="middle"
             fontSize="9"
-            fill="#77796f"
+            fill="var(--vc-chart-axis)"
           >
             Precio (ARS)
           </text>
