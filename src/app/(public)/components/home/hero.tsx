@@ -33,14 +33,14 @@ export default function HomeHero() {
       <div className="mx-auto w-full max-w-[1320px]">
         <div className="grid grid-cols-1 items-center gap-[30px] sm:gap-[35px] lg:grid-cols-[minmax(0,1.08fr)_minmax(330px,.78fr)] lg:gap-[clamp(35px,8vw,120px)]">
           <div className="max-w-[610px]">
-            <p className="m-0 flex items-center gap-[11px] text-[9px] font-bold tracking-[.18em] text-white/60">
+            <p className="m-0 flex items-center gap-[11px] text-[9px] font-bold tracking-[.18em] text-[#c6c6c0]">
               <span className="h-0.5 w-5 bg-[#f5c400]" /> VIRTUAL CARS · BY TITO BECERRA
             </p>
             <h1 className="mb-0 mt-[23px] max-w-[650px] text-[clamp(49px,12vw,68px)] font-medium leading-[.99] tracking-[-.075em] sm:mt-[27px] sm:text-[clamp(48px,6.3vw,68px)] lg:text-[clamp(53px,6.3vw,88px)]">
               Encontrá tu próximo
               <em className="block font-serif font-normal text-[#f5c400]"> vehículo.</em>
             </h1>
-            <p className="mt-[17px] max-w-[455px] text-[12px] leading-[1.9] text-white/70 sm:text-[13px]">
+            <p className="mt-[17px] max-w-[455px] text-[12px] leading-[1.9] text-[#c6c6c0] sm:text-[13px]">
               Explorá nuestra selección y encontrá ese vehículo que estás buscando.
               Información clara y atención directa para ayudarte a elegir.
             </p>
@@ -48,7 +48,7 @@ export default function HomeHero() {
               <span className="text-[37px] font-medium leading-none tracking-[-.07em] text-[#f5c400] sm:text-[42px]">03</span>
               <span className="flex flex-col gap-[5px]">
                 <strong className="text-[11px] font-bold text-[#fffefa]">Autos disponibles</strong>
-                <small className="text-[9px] text-white/50">Conocé nuestra selección actual</small>
+                <small className="text-[9px] text-[#c6c6c0]">Conocé nuestra selección actual</small>
               </span>
             </div>
           </div>
@@ -61,7 +61,7 @@ export default function HomeHero() {
             />
             <div className="absolute inset-x-0 bottom-0 top-[35%] bg-[linear-gradient(180deg,transparent,rgba(12,14,12,.78))]" />
             <div className="absolute bottom-[18px] left-[18px] z-10 flex flex-col items-start gap-3 sm:bottom-[23px] sm:left-6">
-              <span className="text-[8px] font-bold tracking-[.16em] text-white/75">ENCONTRÁ TU PRÓXIMO VEHÍCULO</span>
+              <span className="text-[8px] font-bold tracking-[.16em] text-[#c6c6c0]">ENCONTRÁ TU PRÓXIMO VEHÍCULO</span>
               <a className="inline-flex min-h-[43px] items-center justify-between gap-7 bg-[#f5c400] px-[15px] text-[10px] font-bold text-[#151613] transition hover:-translate-y-0.5 hover:bg-[#ffda36] motion-reduce:transition-none" href="/vehicles">
                 Explorar catálogo <span className="text-[15px]" aria-hidden="true">↗</span>
               </a>
@@ -107,7 +107,7 @@ export default function HomeHero() {
           <p className="m-0 text-[8px] leading-[1.5] text-[#85877e] lg:col-start-2">Elegí una marca para ver sus modelos disponibles.</p>
         </div>
       </div>
-      <div className="pointer-events-none absolute bottom-[25px] right-[max(3vw,18px)] hidden text-[8px] tracking-[.17em] text-white/35 [writing-mode:vertical-rl] sm:block">
+      <div className="pointer-events-none absolute bottom-[25px] right-[max(3vw,18px)] hidden text-[8px] tracking-[.17em] text-[#c6c6c0] [writing-mode:vertical-rl] sm:block">
         SAN SALVADOR DE JUJUY · ARGENTINA
       </div>
     </section>

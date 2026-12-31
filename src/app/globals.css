@@ -292,28 +292,28 @@ html:not([data-theme="dark"]) [class~="text-[#a28a19]"] {
 
 /* Adaptación de fondos neutros al tema oscuro */
 
-html[data-theme="dark"] [class*="bg-[#f2f1ed]"],
-html[data-theme="dark"] [class*="bg-[#f4f3ef]"] {
+html[data-theme="dark"] [class~="bg-[#f2f1ed]"],
+html[data-theme="dark"] [class~="bg-[#f4f3ef]"] {
   background-color: var(--vc-page);
 }
 
-html[data-theme="dark"] [class*="bg-[#fffefa]"],
-html[data-theme="dark"] [class*="bg-white"] {
+html[data-theme="dark"] [class~="bg-[#fffefa]"],
+html[data-theme="dark"] [class~="bg-white"] {
   background-color: var(--vc-surface);
 }
 
-html[data-theme="dark"] [class*="bg-[#e8e7e1]"],
-html[data-theme="dark"] [class*="bg-[#f0efe9]"] {
+html[data-theme="dark"] [class~="bg-[#e8e7e1]"],
+html[data-theme="dark"] [class~="bg-[#f0efe9]"] {
   background-color: var(--vc-surface-muted);
 }
 
-html[data-theme="dark"] [class*="bg-[#d8d8d2]"],
-html[data-theme="dark"] [class*="bg-[#e5e5df]"],
-html[data-theme="dark"] [class*="bg-[#e4e3dd]"],
-html[data-theme="dark"] [class*="bg-[#d7d6ce]"],
-html[data-theme="dark"] [class*="bg-[#c9c8c0]"],
-html[data-theme="dark"] [class*="bg-[#e9e8e2]"],
-html[data-theme="dark"] [class*="bg-[#f8f7f3]"] {
+html[data-theme="dark"] [class~="bg-[#d8d8d2]"],
+html[data-theme="dark"] [class~="bg-[#e5e5df]"],
+html[data-theme="dark"] [class~="bg-[#e4e3dd]"],
+html[data-theme="dark"] [class~="bg-[#d7d6ce]"],
+html[data-theme="dark"] [class~="bg-[#c9c8c0]"],
+html[data-theme="dark"] [class~="bg-[#e9e8e2]"],
+html[data-theme="dark"] [class~="bg-[#f8f7f3]"] {
   background-color: var(--vc-surface-raised);
 }
 

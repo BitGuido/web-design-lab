@@ -95,7 +95,7 @@ export default function ContactHero() {
               <span className="text-[8px] font-bold tracking-[.12em]">
                 UNA ATENCIÓN CERCANA
               </span>
-              <span className="text-[8px] text-white/55">
+              <span className="text-[8px] text-[#c6c6c0]">
                 Cada consulta importa.
               </span>
             </div>
