@@ -149,7 +149,7 @@ export default function ComparisonRadar({
                 key={level}
                 points={points}
                 fill="none"
-                stroke="#e8e7e1"
+                stroke="var(--vc-chart-grid)"
                 strokeWidth="1"
               />
             );
@@ -166,7 +166,7 @@ export default function ComparisonRadar({
                   y1={center.y}
                   x2={point.x}
                   y2={point.y}
-                  stroke="#d8d7cf"
+                  stroke="var(--vc-chart-axis)"
                 />
                 <text
                   x={labelPoint.x}
@@ -175,7 +175,7 @@ export default function ComparisonRadar({
                   dominantBaseline="middle"
                   fontSize="9"
                   fontWeight="600"
-                  fill="#77796f"
+                  fill="var(--vc-chart-axis)"
                 >
                   {metric.label}
                 </text>
@@ -227,7 +227,7 @@ export default function ComparisonRadar({
                   cy={point.y}
                   r="3.5"
                   fill={COLORS[vehicleIndex % COLORS.length]}
-                  stroke="#fffefa"
+                  stroke="var(--vc-chart-point)"
                   strokeWidth="1"
                 />
               );

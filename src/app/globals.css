@@ -7,6 +7,11 @@
 :root {
   color-scheme: light;
 
+  --vc-page: #f2f1ed;
+  --vc-surface: #fffefa;
+  --vc-surface-muted: #e8e7e1;
+  --vc-surface-raised: #deded7;
+
   --vc-text: #151613;
   --vc-text-strong: #20221e;
   --vc-text-muted: #5e6057;
@@ -17,12 +22,20 @@
   --vc-chart-1: #826500;
   --vc-chart-2: #52685c;
   --vc-chart-3: #5e6057;
+  --vc-chart-grid: #d4d2c8;
+  --vc-chart-axis: #77796f;
+  --vc-chart-point: #fffefa;
 
   --vc-border: rgba(21, 22, 19, 0.12);
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
+
+  --vc-page: #111210;
+  --vc-surface: #191a17;
+  --vc-surface-muted: #20211d;
+  --vc-surface-raised: #292a25;
 
   --vc-text: #f2f1ed;
   --vc-text-strong: #fffefa;
@@ -34,6 +47,9 @@ html[data-theme="dark"] {
   --vc-chart-1: #f5c400;
   --vc-chart-2: #8fbd9e;
   --vc-chart-3: #bfc0b8;
+  --vc-chart-grid: #41433b;
+  --vc-chart-axis: #aaa99f;
+  --vc-chart-point: #191a17;
 
   --vc-border: rgba(255, 254, 250, 0.16);
 }
@@ -114,8 +130,6 @@ html[data-theme="dark"] textarea::placeholder {
 
   body {
     margin: 0;
-    background: #f2f1ed;
-    color: #151613;
     font-family: Arial, Helvetica, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -336,14 +350,16 @@ html[data-theme="dark"] [class~="text-[#a28a19]"] {
 /* Textos translúcidos sobre superficies oscuras:
    mejorar legibilidad de metadatos y etiquetas */
 
-[class~="text-white/35"],
-[class~="text-white/40"],
-[class~="text-white/45"],
-[class~="text-white/50"],
-[class~="text-white/55"],
-[class~="text-white/60"],
-[class~="text-white/65"],
-[class~="text-white/70"] {
+/* Legibilidad del footer, que conserva su fondo oscuro */
+
+footer [class~="text-white/35"],
+footer [class~="text-white/40"],
+footer [class~="text-white/45"],
+footer [class~="text-white/50"],
+footer [class~="text-white/55"],
+footer [class~="text-white/60"],
+footer [class~="text-white/65"],
+footer [class~="text-white/70"] {
   color: #c6c6c0;
 }
 
