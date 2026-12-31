@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  getVehicleSlug,
+  getVehicleHref,
   formatVehiclePrice,
   formatVehicleMileage,
   type Vehicle,
@@ -22,7 +22,7 @@ export default function VehicleCard({
       }`}
     >
       <Link
-        href={`/vehicles/${getVehicleSlug(vehicle)}`}
+        href={`${getVehicleHref(vehicle)}`}
         className={`relative block shrink-0 overflow-hidden bg-[#e5e5df] ${
           view === "wide"
             ? "aspect-[1.45] sm:aspect-auto sm:w-[43%]"
@@ -79,7 +79,7 @@ export default function VehicleCard({
             </p>
           </div>
           <Link
-            href={`/vehicles/${getVehicleSlug(vehicle)}`}
+            href={`${getVehicleHref(vehicle)}`}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center bg-[#f5c400] text-[#151613] transition hover:bg-[#ffda36]"
             aria-label={`Ver detalles de ${vehicle.brand} ${vehicle.model}`}
           >

@@ -348,19 +348,37 @@ export const vehicles: Vehicle[] = vehicleSeeds.map((vehicle) => {
   return completeVehicle;
 });
 
-export function getVehicleSlug(vehicle: Vehicle) {
-  const name = `${vehicle.brand}-${vehicle.model}-${vehicle.version}-${vehicle.year}`
+export function getVehicleSlug(vehicle: Vehicle): string {
+  // Si el vehículo ya tiene un slug persistido, ese es el canónico.
+  if (vehicle.slug?.trim()) {
+    return vehicle.slug.trim();
+  }
+
+  // Fallback para vehículos que todavía no tienen slug.
+  const name = [
+    vehicle.brand,
+    vehicle.model,
+    vehicle.version,
+    vehicle.year,
+  ]
+    .join("-")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/^-+|-+$/g, "");
 
   return `${name}-${vehicle.id}`;
 }
 
-export function getVehicleBySlug(slug: string) {
-  return vehicles.find((vehicle) => getVehicleSlug(vehicle) === slug);
+export function getVehicleHref(vehicle: Vehicle): string {
+  return `/vehicles/${getVehicleSlug(vehicle)}`;
+}
+
+export function getVehicleBySlug(slug: string): Vehicle | undefined {
+  return vehicles.find(
+    (vehicle) => getVehicleSlug(vehicle) === slug,
+  );
 }
 
 export function formatVehiclePrice(price: number) {

@@ -9,6 +9,8 @@ import {
 import VersusHero from "./versus-hero";
 import VehicleSearch from "./vehicle-search";
 import ComparisonDashboard from "./comparison-dashboard";
+import Link from "next/link";
+import { getVehicleHref } from "../catalog/vehicles-data";
 
 function SelectedVehicle({
   vehicle,
@@ -39,6 +41,14 @@ function SelectedVehicle({
           {formatVehiclePrice(vehicle.price)}
         </p>
       </div>
+
+      <Link
+        href={getVehicleHref(vehicle)}
+        className="mt-2 inline-flex items-center gap-1 text-[9px] font-semibold text-[#77796f] transition hover:text-[#9b8410]"
+      >
+        Ver ficha del vehículo
+        <span aria-hidden="true">↗</span>
+      </Link>
 
       <button
         type="button"

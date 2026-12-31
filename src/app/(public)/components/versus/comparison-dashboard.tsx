@@ -9,6 +9,8 @@ import {
 import { getFeatureDisplayValue } from "../catalog/vehicle-features";
 import ComparisonVisuals from "./comparison-visuals";
 import ComparisonFeatureMatrix from "./comparison-feature-matrix";
+import ComparisonOverview from "./comparison-overview";
+import ComparisonRadar from "./comparison-radar";
 
 type ComparisonRow = {
   key: string;
@@ -266,9 +268,13 @@ export default function ComparisonDashboard({
         </button>
       </div>
 
+      <ComparisonOverview vehicles={vehicles} />
+
       <DifferenceSummary vehicles={vehicles} />
 
       <ComparisonVisuals vehicles={vehicles} />
+      
+      <ComparisonRadar vehicles={vehicles} />
 
       <ComparisonFeatureMatrix vehicles={vehicles} />
 
