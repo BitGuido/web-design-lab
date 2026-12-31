@@ -18,7 +18,7 @@ function SearchForm({ mobile = false }: { mobile?: boolean }) {
       role="search"
       onSubmit={(event) => event.preventDefault()}
     >
-      <svg className="h-[17px] w-[17px] shrink-0 fill-none stroke-[#77796f] stroke-[1.7] [stroke-linecap:round]" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="vc-search-icon h-[17px] w-[17px] shrink-0 fill-none stroke-[1.7] [stroke-linecap:round]" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" />
       </svg>
       <input className="w-full min-w-0 border-0 bg-transparent text-[11px] text-[#151613] outline-none placeholder:text-[#92948a]" aria-label="Buscar vehículos" placeholder={mobile ? "Buscar vehículos..." : "Buscar por marca, modelo o palabra clave..."} />

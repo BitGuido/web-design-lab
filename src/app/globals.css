@@ -451,3 +451,32 @@ html[data-theme="dark"] .vc-status-value {
   background-color: #24313a;
   color: #b8d5e6;
 }
+
+/* Ordenamiento activo del catálogo */
+.vc-sort-active {
+  border-color: #12643a;
+  background-color: #e4f1e8;
+  color: #12643a;
+}
+
+html[data-theme="dark"] .vc-sort-active {
+  border-color: #a8d5b5;
+  background-color: #1d3325;
+  color: #a8d5b5;
+}
+
+/* Ícono del buscador */
+.vc-search-icon {
+  stroke: var(--vc-text-muted);
+}
+
+/* Acción deshabilitada del formulario */
+.vc-disabled-action {
+  background-color: #5e6057;
+  color: #fffefa;
+}
+
+html[data-theme="dark"] .vc-disabled-action {
+  background-color: #41433b;
+  color: #fffefa;
+}

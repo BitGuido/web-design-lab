@@ -172,7 +172,7 @@ export default function ContactForm() {
               <button
                 type="button"
                 disabled
-                className="inline-flex min-h-[52px] w-full cursor-not-allowed items-center justify-center gap-8 bg-[#151613]/60 px-7 text-[11px] font-bold text-[#fffefa]/70 sm:w-auto sm:min-w-[210px]"
+                className="vc-disabled-action inline-flex min-h-[52px] w-full cursor-not-allowed items-center justify-center gap-8 px-7 text-[11px] font-bold sm:w-auto sm:min-w-[210px]"
               >
                 Enviar mensaje
                 <span aria-hidden="true">↗</span>

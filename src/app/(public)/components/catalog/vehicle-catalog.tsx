@@ -259,7 +259,7 @@ export default function VehicleCatalog() {
                         aria-pressed={sort === option.id}
                         className={`inline-flex h-[36px] shrink-0 items-center gap-1 rounded-full border px-3 text-[9px] font-semibold transition sm:px-3.5 ${
                           sort === option.id
-                            ? "border-[#19834b] bg-[#e4f1e8] text-[#19834b]"
+                            ? "vc-sort-active"
                             : "border-[#151613]/20 bg-[#fffefa] text-[#55574f] hover:border-[#151613]/50"
                         }`}
                       >
