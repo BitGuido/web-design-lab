@@ -1,7 +1,11 @@
 import type { Vehicle } from "../catalog/vehicles-data";
 import { formatVehicleMileage, formatVehiclePrice } from "../catalog/vehicles-data";
 
-const COLORS = ["#d1a900", "#647c70", "#85877e"];
+const COLORS = [
+  "var(--vc-chart-1)",
+  "var(--vc-chart-2)",
+  "var(--vc-chart-3)",
+];
 
 function getNumericFeature(vehicle: Vehicle, slug: string): number | null {
   const feature = vehicle.features.find((item) => item.slug === slug);

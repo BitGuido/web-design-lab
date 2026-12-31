@@ -1,6 +1,10 @@
 import type { Vehicle } from "../catalog/vehicles-data";
 
-const COLORS = ["#d1a900", "#647c70", "#85877e"];
+const COLORS = [
+  "var(--vc-chart-1)",
+  "var(--vc-chart-2)",
+  "var(--vc-chart-3)",
+];
 
 const METRICS = [
   { slug: "potencia", label: "Potencia", unit: "CV" },
