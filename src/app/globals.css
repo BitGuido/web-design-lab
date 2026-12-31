@@ -1,5 +1,110 @@
 @import "tailwindcss";
 
+/* =========================================
+   VIRTUAL CARS — GLOBAL THEME
+========================================= */
+
+:root {
+  color-scheme: light;
+
+  --vc-page: #f2f1ed;
+  --vc-surface: #fffefa;
+  --vc-surface-muted: #e8e7e1;
+  --vc-surface-raised: #e5e5df;
+
+  --vc-text: #151613;
+  --vc-text-strong: #20221e;
+  --vc-text-muted: #77796f;
+  --vc-text-subtle: #85877e;
+
+  --vc-border: rgba(21, 22, 19, 0.12);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --vc-page: #111210;
+  --vc-surface: #191a17;
+  --vc-surface-muted: #20211d;
+  --vc-surface-raised: #292a25;
+
+  --vc-text: #f2f1ed;
+  --vc-text-strong: #fffefa;
+  --vc-text-muted: #aaa99f;
+  --vc-text-subtle: #92948a;
+
+  --vc-border: rgba(255, 254, 250, 0.13);
+}
+
+body {
+  background: var(--vc-page);
+  color: var(--vc-text);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+/* Fondos principales */
+
+html[data-theme="dark"] [class~="bg-[#f2f1ed]"] {
+  background-color: var(--vc-page);
+}
+
+html[data-theme="dark"] [class~="bg-[#e8e7e1]"] {
+  background-color: var(--vc-surface-muted);
+}
+
+html[data-theme="dark"] [class~="bg-[#fffefa]"] {
+  background-color: var(--vc-surface);
+}
+
+html[data-theme="dark"] [class~="bg-[#e5e5df]"],
+html[data-theme="dark"] [class~="bg-[#d8d8d2]"] {
+  background-color: var(--vc-surface-raised);
+}
+
+/* Textos */
+
+html[data-theme="dark"] [class~="text-[#151613]"]:not([class*="bg-[#f5c400]"]),
+html[data-theme="dark"] [class~="text-[#20221e]"] {
+  color: var(--vc-text-strong);
+}
+
+html[data-theme="dark"] [class~="text-[#77796f]"] {
+  color: var(--vc-text-muted);
+}
+
+html[data-theme="dark"] [class~="text-[#85877e]"] {
+  color: var(--vc-text-subtle);
+}
+
+/* Bordes neutros */
+
+html[data-theme="dark"] [class*="border-[#151613]"] {
+  border-color: var(--vc-border);
+}
+
+/* Campos de formulario */
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color: var(--vc-text);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--vc-text-subtle);
+}
+
+/* Preferencias de movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

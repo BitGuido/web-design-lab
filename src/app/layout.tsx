@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ThemeProvider } from "./(public)/components/theme/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,14 +14,31 @@ export const viewport: Viewport = {
   themeColor: "#151613",
 };
 
+const themeScript = `
+  (function () {
+    try {
+      var savedTheme = localStorage.getItem("vc-theme");
+      var theme = savedTheme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body>{children}</body>
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

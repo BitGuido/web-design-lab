@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@/app/(public)/components/theme/theme-provider";
 
 const links = [
   { label: "Inicio", href: "/" },
@@ -31,6 +32,7 @@ function SearchForm({ mobile = false }: { mobile?: boolean }) {
 export default function Navbar() {
   const [secondaryVisible, setSecondaryVisible] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -85,8 +87,35 @@ export default function Navbar() {
             <button className="py-[5px] font-bold text-[#151613]" type="button">ES</button><span>/</span><button className="py-[5px] text-[#77796f]" type="button">EN</button><span>/</span><button className="py-[5px] text-[#77796f]" type="button">PT</button>
           </div>
           <span className="h-[22px] w-px bg-[#151613]/[.17]" />
-          <button className="grid h-[34px] w-[34px] place-items-center rounded-full border border-[#151613]/[.17] bg-transparent text-[#151613]" type="button" aria-label="Cambiar tema claro u oscuro">
-            <svg className="h-4 w-4 fill-none stroke-current stroke-[1.5] [stroke-linecap:round]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+          <button
+            className="grid h-[34px] w-[34px] place-items-center rounded-full border border-[#151613]/[.17] bg-transparent text-[#151613] transition hover:bg-[#151613]/[.05]"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "light"
+                ? "Activar modo oscuro"
+                : "Activar modo claro"
+            }
+            aria-pressed={theme === "dark"}
+          >
+            {theme === "light" ? (
+              <svg
+                className="h-4 w-4 fill-none stroke-current stroke-[1.5] [stroke-linecap:round]"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3.5" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+              </svg>
+            ) : (
+              <svg
+                className="h-4 w-4 fill-none stroke-current stroke-[1.5] [stroke-linecap:round]"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />
+              </svg>
+            )}
           </button>
         </div>
         <div className="w-full min-[701px]:hidden"><SearchForm mobile /></div>
@@ -100,6 +129,15 @@ export default function Navbar() {
             </a>
           ))}
           <a className="flex items-center justify-between px-0.5 py-[14px] text-[13px]" href="#contacto" onClick={() => setMenuOpen(false)}>Contactar<span>↗</span></a>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex items-center justify-between border-t border-[#151613]/10 px-0.5 py-[14px] text-[13px]"
+            aria-pressed={theme === "dark"}
+          >
+            {theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
+          </button>
         </nav>
       )}
     </header>

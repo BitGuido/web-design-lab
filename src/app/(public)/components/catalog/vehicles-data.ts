@@ -349,12 +349,14 @@ export const vehicles: Vehicle[] = vehicleSeeds.map((vehicle) => {
 });
 
 export function getVehicleSlug(vehicle: Vehicle): string {
-  // Si el vehículo ya tiene un slug persistido, ese es el canónico.
-  if (vehicle.slug?.trim()) {
-    return vehicle.slug.trim();
+  const persistedSlug = vehicle.slug?.trim();
+
+  if (persistedSlug) {
+    return persistedSlug
+      .replace(/^\/+/, "")
+      .replace(/^vehicles\//, "");
   }
 
-  // Fallback para vehículos que todavía no tienen slug.
   const name = [
     vehicle.brand,
     vehicle.model,
@@ -376,8 +378,12 @@ export function getVehicleHref(vehicle: Vehicle): string {
 }
 
 export function getVehicleBySlug(slug: string): Vehicle | undefined {
+  const normalizedSlug = slug
+    .replace(/^\/+/, "")
+    .replace(/^vehicles\//, "");
+
   return vehicles.find(
-    (vehicle) => getVehicleSlug(vehicle) === slug,
+    (vehicle) => getVehicleSlug(vehicle) === normalizedSlug,
   );
 }
 

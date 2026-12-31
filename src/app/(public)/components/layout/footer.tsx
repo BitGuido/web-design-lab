@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@/app/(public)/components/theme/theme-provider";
 
 const navigation = [
   { label: "Inicio", href: "#inicio" },
@@ -65,6 +66,8 @@ function FooterLink({ href = "#contacto", children }: { href?: string; children:
 export default function Footer() {
   const [helpOpen, setHelpOpen] = useState(false);
   const extraContentRef = useRef<HTMLDivElement>(null);
+  const { theme, toggleTheme } = useTheme();
+  const darkMode = theme === "dark";
 
   useEffect(() => {
     if (!helpOpen) return;
@@ -78,7 +81,6 @@ export default function Footer() {
   }, [helpOpen]);
 
   const [language, setLanguage] = useState("ES");
-  const [darkMode, setDarkMode] = useState(true);
 
   return (
     <footer className="relative z-[1] flex w-full flex-col bg-[#151613] text-[#fffefa]">
@@ -174,7 +176,7 @@ export default function Footer() {
             ))}
           </div>
 
-          <button className="inline-flex items-center gap-2 text-[9px] text-white/50 transition-colors hover:text-[#fffefa]" type="button" onClick={() => setDarkMode((current) => !current)} aria-label={darkMode ? "Vista oscura seleccionada" : "Vista clara seleccionada"} aria-pressed={darkMode}>
+          <button className="inline-flex items-center gap-2 text-[9px] text-white/50 transition-colors hover:text-[#fffefa]" type="button" onClick={toggleTheme} aria-label={darkMode ? "Vista oscura seleccionada" : "Vista clara seleccionada"} aria-pressed={darkMode}>
             <span className="text-base text-[#f5c400]" aria-hidden="true">{darkMode ? "◐" : "☼"}</span>
             <span>{darkMode ? "Modo oscuro" : "Modo claro"}</span>
           </button>
